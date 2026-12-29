@@ -276,6 +276,33 @@ class KnitpickAcceptance(unittest.TestCase):
         self.assertEqual(self.json_request(clients[0], "/api/runs", {"sample": 2})[0], 429)
         self.assertEqual(self.json_request(clients[1], "/api/runs", {"sample": 2})[0], 200)
 
+    def test_fresh_cookies_cannot_reset_the_source_or_global_limit(self):
+        def start(address=None):
+            headers = {"Content-Type": "application/json"}
+            if address:
+                headers["Fly-Client-IP"] = address
+            req = urllib.request.Request(self.base + "/api/runs", b'{"sample":2}', headers)
+            try:
+                with self.client().open(req, timeout=4) as response:
+                    return response.status
+            except urllib.error.HTTPError as exc:
+                return exc.code
+
+        type(self).stop_server()
+        type(self).start_server()
+        try:
+            for _ in range(30):
+                self.assertEqual(start(), 200)
+            self.assertEqual(start(), 429)
+            self.assertEqual(start("malformed"), 429)
+            for address in ("2001:db8::1", "192.0.2.1", "192.0.2.2"):
+                for _ in range(30):
+                    self.assertEqual(start(address), 200)
+            self.assertEqual(start("192.0.2.3"), 429)
+        finally:
+            type(self).stop_server()
+            type(self).start_server()
+
 
 if __name__ == "__main__":
     unittest.main()

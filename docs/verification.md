@@ -20,7 +20,7 @@ uv run --frozen python -m knitpick.audit
 
 Compare the last command with [the frozen audit](audit.json). Only the explicitly selected offline mode performs local similarity search. The sanitized [example receipt](example.json) comes from a real Sprite browser download with the opaque run ID removed. Its 24-bit rows encode the central figure. Replay independently regenerates the nearest IDs and all decision fields, excluding timing and identity.
 
-The 21 tests include HTTP startup, presets, persisted receipts, isolation, retention, rate limiting, concurrent visits, HTTPS origin, duplicate JSON fields, invalid inputs, actual missing connector with no fallback, malformed provider results, split isolation, separate fits, rejection, baseline errors and tampering.
+The 22 tests include HTTP startup, presets, persisted receipts, isolation, retention, rate limiting across fresh cookies and source changes, concurrent visits, HTTPS origin, duplicate JSON fields, invalid inputs, actual missing connector with no fallback, malformed provider results, split isolation, separate fits, rejection, baseline errors and tampering.
 
 ## Live checks
 

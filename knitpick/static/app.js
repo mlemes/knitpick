@@ -64,7 +64,7 @@ function fail(error) {
   $('alert').hidden = false;
   copy(
     'alert',
-    error.message?.length < 140 && !(error instanceof SyntaxError)
+    error.name === 'Error' && error.message?.length < 140
       ? error.message
       : 'Could not reach the agent. Please retry.',
   );
@@ -154,7 +154,7 @@ async function pull() {
       $('last').hidden = false;
     } catch {}
     if (run.changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      render(run.changed, 'After swapping yarn');
+      render(run.changed, 'After swapping ' + swapped());
       label.textContent = 'Same shape. Wrong guess!';
       copy(
         'hint',
@@ -170,6 +170,9 @@ async function pull() {
   } finally {
     lock(false);
   }
+}
+function swapped() {
+  return ['yarn', 'trim'].filter((key) => run.original[key] !== run.changed[key]).join(' and ');
 }
 function results() {
   ++version;
@@ -271,7 +274,7 @@ btn('proof', () => {
           run.changed.prediction +
           ' at ' +
           pct(run.changed) +
-          ' after a yarn swap. The 24 × 24 shape stayed identical.'
+          ' after swapping ' + swapped() + '. The 24 × 24 shape stayed identical.'
         : '.'),
   );
   if (run.scores) {
@@ -292,9 +295,11 @@ btn('proof', () => {
         b.matched.tree +
         ' of 48. The other motif can still be fooled.',
     );
-    add(
-      'Separate audit — the targeted repair scored 72/96. Training on shape alone scored 96/96. Keep this regression case, but drop color and trim for this task.',
-    );
+    if (run.sample === 0 || run.sample === 1) {
+      add(
+        'Separate audit — the targeted repair scored 72/96. Training on shape alone scored 96/96. Keep this regression case, but drop color and trim for this task.',
+      );
+    }
     const d = document.createElement('details'),
       summary = document.createElement('summary');
     summary.textContent =

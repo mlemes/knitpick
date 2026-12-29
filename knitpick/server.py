@@ -3,13 +3,14 @@
 import argparse
 import asyncio
 import hashlib
+import ipaddress
 import json
 import re
 import secrets
 import sqlite3
 import threading
 import time
-from collections import OrderedDict, deque
+from collections import deque
 from contextlib import closing
 from pathlib import Path
 
@@ -74,12 +75,22 @@ def session_id(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def source_bucket(request):
+    # A fairness hint only. Missing or ambiguous proxy headers share one budget.
+    values = request.headers.getlist("fly-client-ip")
+    if len(values) == 1 and len(values[0]) <= 45 and "%" not in values[0]:
+        try:
+            return hashlib.sha256(ipaddress.ip_address(values[0]).packed).digest()
+        except ValueError:
+            pass
+    return b""
+
+
 def build_app(db_path, offline=False):
     app = FastAPI(openapi_url=None)
     store = ReceiptStore(db_path)
-    recent: OrderedDict[str, list[float]] = OrderedDict()
     slots = threading.BoundedSemaphore(4)
-    starts: deque[float] = deque()
+    starts: deque[tuple[float, str, bytes]] = deque()
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -158,21 +169,18 @@ def build_app(db_path, offline=False):
             token = secrets.token_urlsafe(32)
         session = session_id(token)
         start = time.monotonic()
-        # The Sprite gateway can proxy many visitors from a single address.
-        times = [t for t in recent.pop(session, []) if start - t < 60]
-        recent[session] = times
-        if len(recent) > 1024:
-            recent.popitem(last=False)
-        if len(times) >= 12:
-            return error(429, "Too many runs in this browser. Wait a minute.")
-        while starts and start - starts[0] >= 60:
+        source = source_bucket(request)
+        while starts and start - starts[0][0] >= 60:
             starts.popleft()
         if len(starts) >= 120:
             return error(429, "The lab is at capacity. Try again in a minute.")
+        if sum(s == session for _, s, _ in starts) >= 12:
+            return error(429, "Too many runs in this browser. Wait a minute.")
+        if sum(addr == source for _, _, addr in starts) >= 30:
+            return error(429, "Too many runs from this network. Try again in a minute.")
         if not slots.acquire(blocking=False):
             return error(503, "All four needles are busy. Try again in a few seconds.")
-        starts.append(start)
-        times.append(start)
+        starts.append((start, session, source))
         try:
             result = await run_in_threadpool(engine.run, sample, None if offline else gateway.query)
             result = dict(

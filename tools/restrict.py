@@ -16,7 +16,7 @@ def connection():
         item
         for item in result["connections"]
         if item["provider"] == "pinecone"
-        and item["access_policy"].get("name_prefix") in ("knitpick", "knitpick-")
+        and (item.get("access_policy") or {}).get("name_prefix") in ("knitpick", "knitpick-")
     ]
     if len(matches) != 1 or matches[0]["sprite_count"] != 1:
         raise SystemExit("Expected one dedicated Pinecone connector with one authorized Sprite.")
