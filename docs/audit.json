@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "sample": 0,
+      "status": "keep",
+      "shape_only": 96,
+      "total": 96,
+      "by_motif": {
+        "baseline": {
+          "reindeer": 24,
+          "tree": 24
+        },
+        "random": {
+          "reindeer": 24,
+          "tree": 24
+        },
+        "matched": {
+          "reindeer": 48,
+          "tree": 24
+        }
+      },
+      "baseline": 48,
+      "random": 48,
+      "matched": 72
+    },
+    {
+      "sample": 1,
+      "status": "keep",
+      "shape_only": 96,
+      "total": 96,
+      "by_motif": {
+        "baseline": {
+          "reindeer": 24,
+          "tree": 24
+        },
+        "random": {
+          "reindeer": 24,
+          "tree": 24
+        },
+        "matched": {
+          "reindeer": 24,
+          "tree": 48
+        }
+      },
+      "baseline": 48,
+      "random": 48,
+      "matched": 72
+    }
+  ],
+  "random_32": {
+    "min": 48,
+    "median": 48.0,
+    "max": 60
+  }
+}

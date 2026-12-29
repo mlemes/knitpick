@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f1edff" />
+    <title>Knitpick · The sweater test</title>
+    <link rel="icon" href="/assets/yarn.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><img alt="" src="/assets/yarn.svg" width="49" height="49" />Knitpick</a
+      >
+      <div class="tools">
+        <span id="mode" class="mode">Connecting…</span>
+        <button class="link" id="about">How it works <span aria-hidden="true">?</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="copy" aria-live="polite">
+        <div id="challenge">
+          <h1 id="headline">Reindeer,<br />or just red?</h1>
+          <p id="premise">
+            My model thinks it sees a reindeer. Let Knitpick swap the yarn, catch the shortcut and
+            try to fix it.
+          </p>
+          <button id="go" class="primary" disabled>
+            <img alt="" src="/assets/yarn.svg" width="34" height="34" /><span>Pull the thread</span>
+          </button>
+          <div id="hint">One experiment · Four tiny sweaters</div>
+        </div>
+        <div id="results" hidden>
+          <h1 id="outcome"></h1>
+          <p id="summary"></p>
+          <div id="scores"></div>
+          <div class="actions">
+            <button class="primary" id="again">Try another</button>
+            <button class="link" id="proof">
+              See the evidence <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+        <p id="alert" role="alert" hidden></p>
+      </section>
+      <section class="stage" aria-label="The sweater test">
+        <div class="art">
+          <svg class="sparkles" viewBox="0 0 620 520" aria-hidden="true">
+            <defs>
+              <path
+                id="star"
+                stroke="#2d194f"
+                stroke-width="3"
+                stroke-linejoin="round"
+                d="M0-27Q4-3 20 0Q4 3 0 27Q-4 3-20 0Q-4-3 0-27Z"
+              />
+              <g id="flake" stroke="currentColor" stroke-width="4.6" stroke-linecap="round">
+                <path id="branch" d="M0-24V24M-7-18L0-12L7-18M-7 18L0 12L7 18" />
+                <use href="#branch" transform="rotate(60)" />
+                <use href="#branch" transform="rotate(-60)" />
+              </g>
+            </defs>
+            <use href="#star" fill="#ffda49" transform="translate(87 92) rotate(14) scale(1.15)" />
+            <use href="#star" fill="#fff" transform="translate(123 60) scale(.56)" />
+            <use href="#star" fill="#ffda49" transform="translate(557 184) rotate(-8) scale(.87)" />
+            <use href="#star" fill="#fff" transform="translate(580 213) scale(.43)" />
+            <use href="#flake" transform="translate(475 47) rotate(-18)" color="#ac9be6" />
+            <use href="#flake" transform="translate(38 218) scale(.57)" color="#a799df" />
+            <use
+              href="#flake"
+              transform="translate(522 441) rotate(12) scale(.8)"
+              color="#ab94e8"
+            />
+          </svg>
+          <canvas
+            width="1280"
+            height="1080"
+            id="sweater"
+            role="img"
+            aria-label="Loading the knitted pattern"
+          ></canvas>
+          <div class="tag" id="tag" hidden>
+            <span id="tagTitle">Model’s guess</span><strong id="guess"></strong>
+          </div>
+        </div>
+        <div class="stageControls">
+          <div class="samples" id="samples" role="group" aria-label="Choose a sample sweater"></div>
+          <div
+            class="steps"
+            id="steps"
+            role="group"
+            aria-label="Inspect each prediction"
+            hidden
+          ></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span id="source">Synthetic knitwear · CPU classifier</span>
+      <button class="link" id="last" hidden>Last saved run ↗</button>
+      <span class="event">Made for Fly.io Hack-mas 2026</span>
+    </footer>
+    <dialog id="info">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <div id="guide" hidden>
+        <h2>Did it learn the shape?</h2>
+        <p>
+          I wanted a way to catch shortcuts before shipping a model. Here I deliberately trained a
+          tiny one on red reindeer and green trees. A color change should leave the answer alone.
+        </p>
+        <ol>
+          <li>
+            <b>Probe.</b> Knitpick checks the first prediction, then looks for the smallest change
+            in yarn or trim that flips it.
+          </li>
+          <li>
+            <b>Repair.</b> It retrieves eight similar shapes in the troublesome color and trains a
+            new candidate. Another model gets eight random examples.
+          </li>
+          <li>
+            <b>Decide.</b> The candidate must fix both sweaters, beat both comparisons on separate
+            validation cases and avoid hurting either motif.
+          </li>
+        </ol>
+        <p>
+          The original model stays intact. Save a run to test other models locally. All sweaters are
+          synthetic. The model sees the central design and two style features, not the decorative
+          sleeves.
+        </p>
+        <p id="guideMode"></p>
+      </div>
+      <div id="evidence" hidden>
+        <h2>Experiment receipt</h2>
+        <div id="details"></div>
+        <button id="download" class="primary">Download run · JSON</button>
+      </div>
+    </dialog>
+  </body>
+</html>
