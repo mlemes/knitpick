@@ -42,12 +42,37 @@ def check(page):
     expect(page.locator("#details")).to_contain_text("96/96")
     page.keyboard.press("Escape")
     page.reload()
-    page.locator("#last:enabled").click()
+    last = page.locator("#last")
+    saved_id = page.evaluate("localStorage.getItem('knitpick-last')")
+    page.route("**/api/runs/*", lambda route: route.fulfill(status=503, json={}), times=1)
+    last.click()
+    expect(page.locator("#alert")).to_be_visible()
+    expect(last).to_be_focused()
+    assert page.evaluate("localStorage.getItem('knitpick-last')") == saved_id
+
+    # Another tab replaces a missing receipt before the 404 arrives.
+    page.evaluate("localStorage.setItem('knitpick-last', 'expired')")
+    page.route("**/api/runs/expired", lambda route: pending.append(route), times=1)
+    with page.expect_request("**/api/runs/expired"):
+        last.click()
+    page.evaluate("id => localStorage.setItem('knitpick-last', id)", saved_id)
+    pending.pop().fulfill(status=404, json={"error": "Expired receipt."})
+    expect(page.locator("#alert")).to_contain_text("Expired")
+    expect(last).to_be_focused()
+    last.click()
     expect(page.locator("#outcome")).to_be_visible()
     page.evaluate("localStorage.removeItem('knitpick-last')")
-    page.locator("#last:enabled").click()
-    expect(page.locator("#last")).to_be_hidden()
+    last.click()
+    expect(last).to_be_hidden()
     expect(page.locator("#alert")).to_contain_text("no longer")
+    expect(page.locator("#again")).to_be_focused()
+
+    page.evaluate("localStorage.setItem('knitpick-last', 'expired')")
+    page.reload()
+    last.click()
+    expect(last).to_be_hidden()
+    expect(button).to_be_focused()
+    assert page.evaluate("localStorage.getItem('knitpick-last')") is None
 
 
 if __name__ == "__main__":

@@ -34,8 +34,11 @@ async function fetchData(url, { controller = new AbortController(), ...options }
       );
     }
     controller.signal.throwIfAborted();
-    if (!response.ok)
-      throw new Error(data?.error || 'The server could not complete the request. Retry.');
+    if (!response.ok) {
+      const error = new Error(data?.error || 'The server could not complete the request. Retry.');
+      error.status = response.status;
+      throw error;
+    }
     return data;
   } catch (error) {
     if (controller.signal.aborted) throw new Error('The request timed out. Please retry.');
@@ -374,7 +377,7 @@ btn('proof', () => {
     );
     if (run.sample === 0 || run.sample === 1) {
       add(
-        'In a separate audit, random picks with the same design type and yarn color tied the nearest matches at 72/96. Using shape alone scored 96/96.',
+        'In a separate audit, after filtering by motif and color, random picks tied the nearest matches at 72/96. Shape alone scored 96/96.',
       );
     }
     const d = document.createElement('details'),
@@ -384,10 +387,14 @@ btn('proof', () => {
     d.append(summary, run.retrieval.ids.join(', '));
     card.append(d);
   }
-  add(run.reason);
+  add(
+    run.status === 'keep'
+      ? 'Knitpick kept this repair. Both colors passed and neither design lost accuracy.'
+      : run.reason,
+  );
   add(
     run.changed
-      ? 'Download both patterns to test your next model. It should call both a ' +
+      ? 'Test both patterns on your next model. Both should read ' +
           run.original.motif +
           '.'
       : 'Download the JSON to replay this run locally.',
@@ -406,11 +413,12 @@ btn('download', () => {
 btn('last', async () => {
   if (busy || previewRequest) return;
   const restoreFocus = document.activeElement === $('last');
+  let id;
   busy = true;
   updateControls();
   $('alert').hidden = true;
   try {
-    const id = localStorage.getItem('knitpick-last');
+    id = localStorage.getItem('knitpick-last');
     if (!id) {
       $('last').hidden = true;
       throw new Error('This browser no longer has a saved run. Try another sweater.');
@@ -420,11 +428,22 @@ btn('last', async () => {
     results();
     if (restoreFocus && document.activeElement === document.body) $('outcome').focus();
   } catch (e) {
+    if (e.status === 404) {
+      // A different tab may have saved a newer run while this request was in flight.
+      try {
+        const current = localStorage.getItem('knitpick-last');
+        if (current === id) localStorage.removeItem('knitpick-last');
+        $('last').hidden = !current || current === id;
+      } catch {}
+    }
     fail(e);
   } finally {
     busy = false;
     updateControls();
-    if (restoreFocus && document.activeElement === document.body) $('last').focus();
+    if (restoreFocus && document.activeElement === document.body) {
+      const primary = $('results').hidden ? $('go') : $('again');
+      ($('last').hidden ? primary : $('last')).focus();
+    }
   }
 });
 try {

@@ -6,17 +6,17 @@
 
 ## Description
 
-Knitpick is my personal agent for catching shortcuts in image classifiers before I ship them. Pull a thread on a knitted reindeer and watch a Fly Sprite find a mistake, retrieve counterexamples through Pinecone, and test whether retraining beats random examples.
+I changed the yarn on a knitted reindeer and my classifier called it a tree. Knitpick is my personal testing agent on a Fly Sprite that finds mistakes like this, uses the native Pinecone connector to test a repair and saves both sweaters so I can check my next model.
 
 ## Draft social post
 
-My model was 93% sure it saw a reindeer. I changed the yarn to green and suddenly it saw a tree. 🧶
+I changed the yarn from red to green and my model called the same reindeer a tree. 🧶
 
-I built Knitpick for @flydotio #Hackmas. Pull the thread and watch a Fly Sprite catch the shortcut, fetch examples from Pinecone and test a repair.
+I built Knitpick for @flydotio #Hackmas. Pull the thread to see what a Fly Sprite can fix with eight examples from Pinecone, and what it still gets wrong.
 
 https://knitpick-lab-b3xej.sprites.app/
 
-Attach the [captioned demo](knitpick.mp4). The video is silent and uses original synthetic artwork.
+Attach the [captioned demo](knitpick.mp4). The demo uses synthetic artwork, English captions and an original Christmas instrumental generated with Sound.
 
 ## Release checklist
 

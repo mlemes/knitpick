@@ -283,6 +283,8 @@ canvas.swap {
   border: 2px solid transparent;
 }
 .samples span {
+  max-width: 8.7ch;
+  min-height: 2.2em;
   font-size: 0.72rem;
   line-height: 1.1;
 }
@@ -398,7 +400,7 @@ dialog {
   border: 2px solid var(--ink);
   background: #fffdf9;
   max-width: min(92vw, 600px);
-  max-height: 85svh;
+  max-height: 90svh;
   border-radius: 24px;
   padding: 36px;
   box-shadow: 0 7px var(--ink);
@@ -426,6 +428,10 @@ dialog summary {
 }
 dialog ol {
   padding-left: 1.4em;
+}
+#details p,
+#details summary {
+  margin: 12px 0;
 }
 dialog details {
   margin-bottom: 20px;

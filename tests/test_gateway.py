@@ -49,7 +49,7 @@ class GatewayTest(unittest.TestCase):
     @patch("knitpick.gateway._prefix", return_value="/v1/gateway/pinecone/test")
     @patch("knitpick.gateway.HTTPConnection")
     @patch("knitpick.gateway.time.sleep")
-    def test_query_timeout_allows_one_longer_retry(self, sleep, connection, prefix):
+    def test_immediate_timeout_allows_full_retry_cap(self, sleep, connection, prefix):
         client = connection.return_value
         response = client.getresponse.return_value
         response.status = 200
