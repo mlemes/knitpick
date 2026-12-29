@@ -19,20 +19,27 @@ uv sync --frozen
 uv run --frozen python -m knitpick.server --offline
 ```
 
-Visit [localhost](http://127.0.0.1:8080) and click **Pull the thread**. Compare **Original**, **Swapped** and **Retrained**. Try either of the last two sweaters to see what Knitpick does when the first guess is already wrong.
+Visit [localhost](http://127.0.0.1:8080) and click **Pull the thread**. You can see all three predictions together. Select **Original**, **Swapped** or **Retrained** to inspect the sweater at that step. Try either of the last two sweaters to see why Knitpick sometimes stops before retraining.
 
-## Catch the same mistake in another model
+## Would my next model pass?
 
-Choose the first sweater and download its JSON file under **See the evidence**. Save it as `my-run.json`. The two patterns use exactly the same antlers. A new model should call both of them reindeer.
-
-The first command replays the experiment. The second checks two labels you supply from another model. Try replacing the last `reindeer` with `tree`. The check fails, just as it would in a test suite.
+The antlers on the first sweater never move. A model that recognizes them should call both colors a reindeer. Run these commands on the [sample receipt](docs/example.json), or download your own under **See the evidence** and substitute its path.
 
 ```sh
-uv run --offline python -m knitpick.verify my-run.json
-uv run --offline python -m knitpick.verify my-run.json --predictions reindeer reindeer
+uv run --frozen python -m knitpick.verify docs/example.json --model baseline
+uv run --frozen python -m knitpick.verify docs/example.json --model retrained
+uv run --frozen python -m knitpick.verify docs/example.json --model shape-only
 ```
 
-You can also use the [sample download](docs/example.json). For a live case the verifier trains on the recorded IDs and separately checks whether a local search would return them in the same order. A replay checks the math. It cannot authenticate a download.
+The first command fails on purpose. Each command runs a local model on both patterns and checks its predictions against the known design.
+
+| Model | Red yarn | Green yarn | Exit code |
+|---|---|---|---|
+| Original | Reindeer 93% | Tree 89% | 1 |
+| Retrained with the saved matches | Reindeer 96% | Reindeer 64% | 0 |
+| Shape only | Reindeer 70% | Reindeer 70% | 0 |
+
+For your own classifier, run it on the two patterns and pass its labels in order with `--predictions reindeer reindeer`. Omit both options to replay the saved experiment alone. The verifier checks the math and compares the recorded Pinecone IDs with a local search. It cannot authenticate a file.
 
 ## What changed when I swapped the yarn
 

@@ -39,6 +39,7 @@
           <h1 id="outcome" tabindex="-1" aria-describedby="summary"></h1>
           <p id="summary"></p>
           <div id="scores"></div>
+          <p id="audit" hidden></p>
           <div class="actions">
             <button class="primary" id="again">Try another</button>
             <button class="link" id="proof">
@@ -114,7 +115,7 @@
           </li>
           <li>
             It retrains with eight similar shapes in the new color. For comparison it trains a
-            second model with eight examples drawn at random from the whole collection.
+            second model with a fixed random draw of eight examples from all 192 sweaters.
           </li>
           <li>
             To keep a repair, Knitpick must get both colors right, beat both other models on 96 new

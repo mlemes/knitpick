@@ -11,6 +11,8 @@ const btn = (id, action) => {
 };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const samples = ['Red reindeer', 'Green tree', 'Green reindeer', 'Red tree'];
+const audit =
+  'In a separate test, random picks filtered by design and color tied the nearest matches at 72/96.';
 let sample = 0,
   run = null,
   preview,
@@ -117,6 +119,7 @@ async function choose(index, restoreFocus = false) {
   if (mode) showMode(mode);
   select('samples', index);
   $('results').hidden = $('steps').hidden = $('alert').hidden = true;
+  $('steps').replaceChildren();
   $('challenge').hidden = $('samples').hidden = false;
   updateControls();
   $('go').onclick = pull;
@@ -198,6 +201,7 @@ async function pull() {
   const label = $('go').querySelector('span');
   label.textContent = 'Testing the stitches…';
   copy('hint', 'Checking the shape, color and trim.');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let shownAt;
   function showFlip(pair) {
     if (!pair.changed || shownAt !== undefined) return;
@@ -222,11 +226,9 @@ async function pull() {
       localStorage.setItem('knitpick-last', run.id);
       $('last').hidden = false;
     } catch {}
-    if (run.changed) {
+    if (run.changed && !reducedMotion.matches) {
       showFlip(run);
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        await sleep(Math.max(0, shownAt + 1800 - performance.now()));
-      }
+      await sleep(Math.max(0, shownAt + 1800 - performance.now()));
     }
     showMode(run.mode, run);
     results();
@@ -261,7 +263,11 @@ function results() {
     if (!f) return;
     const b = document.createElement('button');
     const step = $('steps').children.length;
-    b.textContent = labels[i];
+    for (const value of [labels[i], name(f.prediction), pct(f)]) {
+      const label = document.createElement('span');
+      label.textContent = value;
+      b.append(label);
+    }
     b.onclick = () => {
       select('steps', step);
       render(f, ['First guess', 'Wrong guess', 'After retraining'][i]);
@@ -296,13 +302,14 @@ function results() {
     }
   }
   copy('summary', summary);
+  $('audit').hidden = !run.scores || (run.sample !== 0 && run.sample !== 1);
   if (run.scores) {
     const caption = document.createElement('b');
     caption.textContent = 'Correct predictions on unseen sweaters';
     $('scores').append(caption);
     for (const [key, title] of [
       ['baseline', 'Original'],
-      ['random', 'Random repair'],
+      ['random', 'Random from all 192'],
       ['matched', 'Knitpick repair'],
     ]) {
       const bar = document.createElement('div');
@@ -362,7 +369,7 @@ btn('proof', () => {
     add(
       'Knitpick compared ' +
         run.retrieval.ids.length +
-        ' similar examples with a random draw from all 192 sweaters. The test covers 48 new shapes in both colors.',
+        ' similar examples with a fixed random draw of eight from all 192 sweaters. The test covers 48 new shapes in both colors.',
     );
     add(
       'Reindeer ' +
@@ -376,9 +383,7 @@ btn('proof', () => {
         ' of 48.',
     );
     if (run.sample === 0 || run.sample === 1) {
-      add(
-        'In a separate audit, after filtering by motif and color, random picks tied the nearest matches at 72/96. Shape alone scored 96/96.',
-      );
+      add(audit + ' Shape alone scored 96/96.');
     }
     const d = document.createElement('details'),
       summary = document.createElement('summary');
@@ -449,4 +454,5 @@ btn('last', async () => {
 try {
   $('last').hidden = !localStorage.getItem('knitpick-last');
 } catch {}
+copy('audit', audit);
 choose(0);
