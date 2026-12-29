@@ -40,11 +40,11 @@ I saved this pair to test my next model.
 
 11
 00:00:35,850 --> 00:00:41,100
-I supplied two guesses. Calling the second one a tree fails.
+The original model fails. It calls the green reindeer a tree.
 
 12
 00:00:41,100 --> 00:00:48,550
-Call both reindeer and the same check passes.
+A model that sees only shape gets both right.
 
 13
 00:00:48,550 --> 00:00:51,800

@@ -6,7 +6,7 @@
 
 ## Description
 
-I changed the yarn on a knitted reindeer and my classifier called it a tree. Knitpick is my personal testing agent on a Fly Sprite that finds mistakes like this, uses the native Pinecone connector to test a repair and saves both sweaters so I can check my next model.
+I changed the yarn on a knitted reindeer and my model called it a tree. Knitpick, my personal testing agent on a Fly Sprite, uses the native Pinecone connector to find eight counterexamples, tests a repair and saves the two sweaters as a regression test for my next model.
 
 ## Draft social post
 
@@ -16,7 +16,7 @@ I built Knitpick for @flydotio #Hackmas. Pull the thread to see what a Fly Sprit
 
 https://knitpick-lab-b3xej.sprites.app/
 
-Attach the [captioned demo](knitpick.mp4). The demo uses synthetic artwork, English captions and an original Christmas instrumental generated with Sound.
+Attach the [captioned MP4](knitpick.mp4) directly to the approved post. Verify signed-out playback through the last frame. The demo uses synthetic artwork, English captions and an original Christmas instrumental generated with Sound.
 
 ## Release checklist
 
@@ -26,7 +26,7 @@ Attach the [captioned demo](knitpick.mp4). The demo uses synthetic artwork, Engl
 - [x] Real clip, screenshots, reproduction guide and test evidence. Synthetic designs only.
 - [ ] Owner confirms personal eligibility, Fly account email, name and compliance with the current terms. Brazil is outside the published exclusion list as checked December 29.
 - [ ] Recheck remaining credit, spend limit, Pinecone usage and latest daily partner instructions. Allow for the UTC month reset and keep the URL available through judging January 4–7.
-- [ ] After explicit approval, open the [demo](https://knitpick-lab-b3xej.sprites.app/) and [source repository](https://github.com/mlemes/knitpick) to the public. Update the README preview notice. Check anonymous checkout, cold wake, browser POST, receipt download and replay.
+- [ ] After explicit approval, open the [demo](https://knitpick-lab-b3xej.sprites.app/) and [source repository](https://github.com/mlemes/knitpick) to the public. Update the README preview notice. Verify a signed-out checkout and a cold HTTPS visit on desktop and phone. Check that Fly supplies a usable client address without logging it, run both repairs, reopen a saved result and replay the download locally. Check that a second browser cannot open that receipt.
 - [ ] After explicit approval, post the video and text on X, Bluesky, LinkedIn or Reddit. Save the actual post permalink.
 - [ ] After explicit approval, enter the code URL, demo URL, tagged post URL, connector name, description and required personal fields in the form. Submit once and retain confirmation.
 
