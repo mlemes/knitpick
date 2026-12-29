@@ -115,7 +115,7 @@ def build_app(db_path, offline=False):
             return error(400, "Choose a sample from 0 to 3.")
         return {
             "mode": "offline" if offline else "live",
-            "original": engine.preview(int(args[0][1])),
+            **engine.preview(int(args[0][1])),
         }
 
     @app.get("/api/runs/{rid}")

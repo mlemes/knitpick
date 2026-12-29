@@ -28,8 +28,15 @@ def frame(s, model):
     }
 
 
+def observe(sample):
+    s = DATA["examples"][sample]
+    original = frame(s, BASELINE)
+    return original, find_flip(s) if original["prediction"] == s.motif else None
+
+
 def preview(sample):
-    return frame(DATA["examples"][sample], BASELINE)
+    original, changed = observe(sample)
+    return {"original": original, "changed": frame(changed, BASELINE) if changed else None}
 
 
 def vectors():
@@ -91,7 +98,7 @@ def run(sample, query=None):
     if type(sample) is not int or not 0 <= sample < 4:
         raise ValueError("Unknown sample")
     s = DATA["examples"][sample]
-    original = preview(sample)
+    original, changed = observe(sample)
     receipt = {
         "version": 1,
         "mode": "offline" if query is None else "live",
@@ -108,7 +115,6 @@ def run(sample, query=None):
             status="baseline_error",
             reason="Already misclassified. Flagged for review before testing a shortcut.",
         )
-    changed = find_flip(s)
     if not changed:
         return dict(
             receipt,

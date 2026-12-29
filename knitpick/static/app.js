@@ -13,6 +13,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const samples = ['Red reindeer', 'Green tree', 'Green reindeer', 'Red tree'];
 let sample = 0,
   run = null,
+  preview,
   busy = false,
   mode,
   version = 0;
@@ -73,6 +74,7 @@ async function choose(index) {
   if (busy) return;
   const generation = ++version;
   sample = index;
+  preview = null;
   select('samples', index);
   $('results').hidden = $('steps').hidden = $('alert').hidden = true;
   $('challenge').hidden = $('samples').hidden = false;
@@ -104,6 +106,7 @@ async function choose(index) {
   try {
     const data = await fetchData('/api/preview?sample=' + index);
     if (version !== generation) return;
+    preview = data;
     render(data.original);
     showMode(data.mode);
   } catch (e) {
@@ -137,42 +140,55 @@ function lock(v) {
 }
 async function pull() {
   if (busy) return;
+  if (!preview) return choose(sample);
   lock(true);
   $('alert').hidden = true;
   const label = $('go').querySelector('span');
   label.textContent = 'Testing the stitches…';
   copy('hint', 'Checking the shape, color and trim.');
+  let shownAt;
+  function showFlip(pair) {
+    if (!pair.changed || shownAt !== undefined) return;
+    shownAt = performance.now();
+    render(pair.changed, 'After swapping ' + swapped(pair));
+    label.textContent = 'Same shape. Wrong guess!';
+    copy(
+      'hint',
+      pair === preview
+        ? 'The model saw a ' + pair.changed.prediction + '. Waiting for the repair…'
+        : 'The model called this ' + pair.original.motif + ' a ' + pair.changed.prediction + '.',
+    );
+  }
+  const timer = setTimeout(() => showFlip(preview), 800);
   try {
-    const data = await fetchData('/api/runs', {
+    run = await fetchData('/api/runs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sample }),
-    });
-    run = data;
+    }).finally(() => clearTimeout(timer));
     try {
       localStorage.setItem('knitpick-last', run.id);
       $('last').hidden = false;
     } catch {}
     if (run.changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      render(run.changed, 'After swapping ' + swapped());
-      label.textContent = 'Same shape. Wrong guess!';
-      copy(
-        'hint',
-        'The model called this ' + run.original.motif + ' a ' + run.changed.prediction + '.',
-      );
-      await sleep(1800);
+      showFlip(run);
+      await sleep(Math.max(0, shownAt + 1800 - performance.now()));
     }
     results();
   } catch (e) {
+    showFlip(preview);
     fail(e);
     label.textContent = 'Retry experiment';
-    copy('hint', 'No result was substituted.');
+    copy(
+      'hint',
+      preview.changed ? 'The preview caught a shortcut. No repair result.' : 'No result was substituted.',
+    );
   } finally {
     lock(false);
   }
 }
-function swapped() {
-  return ['yarn', 'trim'].filter((key) => run.original[key] !== run.changed[key]).join(' and ');
+function swapped(pair = run) {
+  return ['yarn', 'trim'].filter((key) => pair.original[key] !== pair.changed[key]).join(' and ');
 }
 function results() {
   ++version;

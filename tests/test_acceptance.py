@@ -139,6 +139,24 @@ class KnitpickAcceptance(unittest.TestCase):
                     ][sample],
                 )
 
+    def test_preview_exposes_only_the_measured_observation(self):
+        client = self.client()
+        for sample in range(4):
+            status, preview = self.json_request(client, f"/api/preview?sample={sample}")
+            self.assertEqual(status, 200)
+            self.assertEqual(set(preview), {"mode", "original", "changed"})
+            status, receipt = self.json_request(client, "/api/runs", {"sample": sample})
+            self.assertEqual(status, 200)
+            self.assertEqual(preview["original"], receipt["original"])
+            self.assertEqual(preview["changed"], receipt["changed"])
+            if sample < 2:
+                self.assertEqual(preview["original"]["rows"], preview["changed"]["rows"])
+                self.assertNotEqual(
+                    preview["original"]["prediction"], preview["changed"]["prediction"]
+                )
+            else:
+                self.assertIsNone(preview["changed"])
+
     def test_default_run_receipt_and_flip(self):
         client = self.client()
         status, receipt = self.json_request(client, "/api/runs", {"sample": 0})
@@ -213,6 +231,10 @@ class KnitpickAcceptance(unittest.TestCase):
         type(self).stop_server()
         try:
             type(self).start_server(offline=False)
+            status, measured = self.json_request(self.client(), "/api/preview?sample=0")
+            self.assertEqual(status, 200)
+            self.assertEqual(measured["changed"]["prediction"], "tree")
+            self.assertNotIn("scores", measured)
             status, data = self.json_request(self.client(), "/api/runs", {"sample": 0})
             self.assertEqual(status, 503)
             self.assertIn("Pinecone", data["error"])

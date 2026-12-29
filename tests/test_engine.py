@@ -98,7 +98,7 @@ class EngineTests(unittest.TestCase):
         )
 
     def test_baseline_error_stops_before_retrieval(self):
-        self.assertNotEqual(engine.preview(2)["prediction"], DATA["examples"][2].motif)
+        self.assertNotEqual(engine.preview(2)["original"]["prediction"], DATA["examples"][2].motif)
 
         def query(*args):
             self.fail("retrieval should not run for a baseline error")
