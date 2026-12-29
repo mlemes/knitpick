@@ -231,14 +231,19 @@ class KnitpickAcceptance(unittest.TestCase):
         type(self).stop_server()
         try:
             type(self).start_server(offline=False)
-            status, measured = self.json_request(self.client(), "/api/preview?sample=0")
+            browser = self.client()
+            status, measured = self.json_request(browser, "/api/preview?sample=0")
             self.assertEqual(status, 200)
             self.assertEqual(measured["changed"]["prediction"], "tree")
             self.assertNotIn("scores", measured)
-            status, data = self.json_request(self.client(), "/api/runs", {"sample": 0})
+            for _ in range(11):
+                self.assertEqual(self.json_request(browser, "/api/runs", {"sample": 2})[0], 200)
+            status, data = self.json_request(browser, "/api/runs", {"sample": 0})
             self.assertEqual(status, 503)
             self.assertIn("Pinecone", data["error"])
             self.assertNotIn("scores", data)
+            self.assertEqual(self.json_request(browser, "/api/runs", {"sample": 2})[0], 200)
+            self.assertEqual(self.json_request(browser, "/api/runs", {"sample": 2})[0], 429)
         finally:
             type(self).stop_server()
             type(self).start_server()

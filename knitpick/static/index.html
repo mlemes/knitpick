@@ -15,25 +15,28 @@
         ><img alt="" src="/assets/yarn.svg" width="49" height="49" />Knitpick</a
       >
       <div class="tools">
-        <span id="mode" class="mode">Connecting…</span>
+        <span id="mode" class="mode" role="status">Connecting…</span>
         <button class="link" id="about">How it works <span aria-hidden="true">?</span></button>
       </div>
     </header>
     <main>
-      <section class="copy" aria-live="polite">
-        <div id="challenge">
-          <h1 id="headline">Reindeer,<br />or just red?</h1>
+      <section class="copy">
+        <div id="challenge" aria-live="polite">
+          <h1 id="headline">
+            Reindeer,<br />
+            or just red?
+          </h1>
           <p id="premise">
-            My model thinks it sees a reindeer. Let Knitpick swap the yarn, catch the shortcut and
-            try to fix it.
+            My model calls this a reindeer. What happens if I change the yarn and keep every stitch
+            in place?
           </p>
           <button id="go" class="primary" disabled>
             <img alt="" src="/assets/yarn.svg" width="34" height="34" /><span>Pull the thread</span>
           </button>
-          <div id="hint">One experiment · Four tiny sweaters</div>
+          <div id="hint">Knitpick tests the yarn, the trim and both together.</div>
         </div>
         <div id="results" hidden>
-          <h1 id="outcome"></h1>
+          <h1 id="outcome" tabindex="-1" aria-describedby="summary"></h1>
           <p id="summary"></p>
           <div id="scores"></div>
           <div class="actions">
@@ -74,13 +77,7 @@
               color="#ab94e8"
             />
           </svg>
-          <canvas
-            width="1280"
-            height="1080"
-            id="sweater"
-            role="img"
-            aria-label="Loading the knitted pattern"
-          ></canvas>
+          <canvas width="1280" height="1080" id="sweater" role="img" hidden></canvas>
           <div class="tag" id="tag" hidden>
             <span id="tagTitle">Model’s guess</span><strong id="guess"></strong>
           </div>
@@ -103,36 +100,35 @@
       <span class="event">Made for Fly.io Hack-mas 2026</span>
     </footer>
     <dialog id="info">
-      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <form method="dialog"><button class="close" aria-label="Close" autofocus>×</button></form>
       <div id="guide" hidden>
-        <h2>Did it learn the shape?</h2>
+        <h2 id="guideTitle">Did it learn the shape?</h2>
         <p>
-          I wanted a way to catch shortcuts before shipping a model. Here I deliberately trained a
-          tiny one on red reindeer and green trees. A color change should leave the answer alone.
+          I gave my model 24 sweaters. Every reindeer was red and every tree was green. I wanted to
+          know if it had learned anything about antlers.
         </p>
         <ol>
           <li>
-            <b>Probe.</b> Knitpick checks the first prediction, then looks for the smallest change
-            in yarn or trim that flips it.
+            Knitpick checks the first guess. If it’s right, the agent looks for the smallest change
+            to the yarn or trim that fools the model.
           </li>
           <li>
-            <b>Repair.</b> It retrieves eight similar shapes in the troublesome color and trains a
-            new candidate. Another model gets eight random examples.
+            It retrains with eight similar shapes in the new color. For comparison it trains a
+            second model with eight examples drawn at random from the whole collection.
           </li>
           <li>
-            <b>Decide.</b> The candidate must fix both sweaters, beat both comparisons on separate
-            validation cases and avoid hurting either motif.
+            To keep a repair, Knitpick must get both colors right, beat both other models on 96 new
+            sweaters and avoid losing accuracy on trees or reindeer.
           </li>
         </ol>
         <p>
-          The original model stays intact. Save a run to test other models locally. All sweaters are
-          synthetic. The model sees the central design and two style features, not the decorative
-          sleeves.
+          I can download the two patterns and check my next model against them. The sweaters are
+          synthetic. The model sees the central design, yarn color and trim.
         </p>
         <p id="guideMode"></p>
       </div>
       <div id="evidence" hidden>
-        <h2>Experiment receipt</h2>
+        <h2 id="evidenceTitle">Experiment receipt</h2>
         <div id="details"></div>
         <button id="download" class="primary">Download run · JSON</button>
       </div>

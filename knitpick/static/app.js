@@ -14,51 +14,87 @@ const samples = ['Red reindeer', 'Green tree', 'Green reindeer', 'Red tree'];
 let sample = 0,
   run = null,
   preview,
+  previewRequest,
   busy = false,
-  mode,
-  version = 0;
-const offline = () => mode === 'offline';
+  mode;
 function select(el, n) {
   Array.from($(el).children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
 }
-async function fetchData(url, options = {}) {
-  const controller = new AbortController();
+async function fetchData(url, { controller = new AbortController(), ...options } = {}) {
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
-    const response = await fetch(url, { signal: controller.signal, ...options });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'No response. Please try again.');
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      throw new Error(
+        'The proxy or sign-in page returned an unexpected response. Check access and retry.',
+      );
+    }
+    controller.signal.throwIfAborted();
+    if (!response.ok) {
+      const error = new Error(data?.error || 'The server could not complete the request. Retry.');
+      error.status = response.status;
+      throw error;
+    }
     return data;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('The request timed out. Please retry.');
+    if (error instanceof TypeError) {
+      throw new Error('Could not reach Knitpick. Check your connection and retry.');
+    }
+    throw error;
   } finally {
     clearTimeout(timer);
   }
 }
-function render(frame, title = 'Model’s guess') {
-  draw($('sweater'), frame);
-  $('sweater').setAttribute(
+function clearPreview() {
+  const canvas = $('sweater');
+  canvas.hidden = $('tag').hidden = true;
+  canvas.classList.remove('swap');
+  canvas.removeAttribute('aria-label');
+  const context = canvas.getContext('2d');
+  context.resetTransform();
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  copy('guess', '');
+}
+function render(frame, title = 'Model’s guess', animate = true) {
+  const canvas = $('sweater');
+  draw(canvas, frame);
+  canvas.setAttribute(
     'aria-label',
     frame.yarn + ' sweater with a ' + frame.motif + ' and ' + frame.trim + ' trim',
   );
-  $('sweater').classList.remove('swap');
-  void $('sweater').offsetWidth;
-  $('sweater').classList.add('swap');
-  $('tag').hidden = false;
+  canvas.hidden = $('tag').hidden = false;
+  canvas.classList.remove('swap');
+  if (animate) {
+    void canvas.offsetWidth;
+    canvas.classList.add('swap');
+  }
   copy('tagTitle', title);
   copy('guess', name(frame.prediction) + ' · ' + pct(frame));
 }
-function showMode(value) {
+function showMode(value, receipt) {
   mode = value;
-  copy('mode', offline() ? 'Offline sample' : 'Live · Fly Sprite');
-  $('mode').classList.toggle('live', !offline());
+  const offline = value === 'offline';
+  const matched = receipt?.retrieval.source === 'pinecone';
+  copy('mode', offline ? 'Offline sample' : 'Fly Sprite');
+  $('mode').classList.toggle('matched', matched);
   copy(
     'source',
-    offline() ? 'Local cosine search · Synthetic data' : 'Fly Sprite + Pinecone · Synthetic data',
+    offline
+      ? 'Local cosine search · Synthetic data'
+      : matched
+        ? receipt.retrieval.ids.length + ' Pinecone matches · Synthetic data'
+        : 'Synthetic data · Repairs use Pinecone',
   );
   copy(
     'guideMode',
-    offline()
+    offline
       ? 'Offline sample. Local cosine search replaces the live connector.'
-      : 'The agent runs on a Fly Sprite. Its native Pinecone connector supplies repair examples and SQLite saves the evidence here for this browser.',
+      : 'Knitpick runs on a Fly Sprite. It asks Pinecone for examples through the native connector and saves the results for this browser.',
   );
 }
 function fail(error) {
@@ -70,15 +106,19 @@ function fail(error) {
       : 'Could not reach the agent. Please retry.',
   );
 }
-async function choose(index) {
+async function choose(index, restoreFocus = false) {
   if (busy) return;
-  const generation = ++version;
+  previewRequest?.abort();
+  const controller = new AbortController();
+  previewRequest = controller;
   sample = index;
   preview = null;
+  clearPreview();
+  if (mode) showMode(mode);
   select('samples', index);
   $('results').hidden = $('steps').hidden = $('alert').hidden = true;
   $('challenge').hidden = $('samples').hidden = false;
-  $('go').disabled = true;
+  updateControls();
   $('go').onclick = pull;
   $('go').querySelector('span').textContent = 'Pull the thread';
   $('headline').replaceChildren(
@@ -92,30 +132,36 @@ async function choose(index) {
   copy(
     'premise',
     index < 2
-      ? 'My model thinks it sees a ' +
+      ? 'My model calls this a ' +
           (index ? 'tree' : 'reindeer') +
-          '. Watch my agent change the yarn, catch the mistake and retrain the model.'
-      : 'The yarn is already swapped. Will Knitpick flag a bad starting guess before it tries a repair?',
+          '. What happens if I change the yarn and keep every stitch in place?'
+      : 'I’ve already changed the yarn. Can Knitpick tell that the first guess is wrong?',
   );
   copy(
     'hint',
     index < 2
-      ? 'Knitpick tests three ways to fool the model.'
+      ? 'Knitpick tests the yarn, the trim and both together.'
       : 'Knitpick checks the original guess first.',
   );
   try {
-    const data = await fetchData('/api/preview?sample=' + index);
-    if (version !== generation) return;
-    preview = data;
+    const data = await fetchData('/api/preview?sample=' + index, { controller });
+    if (previewRequest !== controller) return;
     render(data.original);
     showMode(data.mode);
+    preview = data;
   } catch (e) {
-    if (version !== generation) return;
+    if (previewRequest !== controller) return;
+    clearPreview();
+    if (!mode) copy('mode', 'Preview unavailable');
     fail(e);
-    $('go').onclick = () => choose(index);
+    $('go').onclick = () => choose(index, document.activeElement === $('go'));
     $('go').querySelector('span').textContent = 'Retry connection';
   } finally {
-    if (version === generation) $('go').disabled = false;
+    if (previewRequest === controller) {
+      previewRequest = null;
+      updateControls();
+      if (restoreFocus && document.activeElement === document.body) $('go').focus();
+    }
   }
 }
 samples.forEach((s, i) => {
@@ -132,17 +178,23 @@ samples.forEach((s, i) => {
     '" stroke="#30164a" stroke-width="1.7" stroke-linejoin="round"/><path d="' +
     glyph +
     '" stroke="#fffae2" stroke-width="2" fill="#fffae2" stroke-linejoin="round"/><path d="M12 30h18" stroke="#ffd764" stroke-width="1.6"/></svg>';
+  const caption = document.createElement('span');
+  caption.textContent = s;
+  b.append(caption);
   $('samples').append(b);
 });
-function lock(v) {
-  busy = v;
-  for (const b of document.querySelectorAll('#samples button,#go,#last')) b.disabled = v;
+function updateControls() {
+  $('go').disabled = $('last').disabled = busy || Boolean(previewRequest);
+  $('again').disabled = $('proof').disabled = busy;
+  for (const b of $('samples').children) b.disabled = busy;
 }
 async function pull() {
-  if (busy) return;
-  if (!preview) return choose(sample);
-  lock(true);
+  if (busy || previewRequest || !preview) return;
+  const restoreFocus = document.activeElement === $('go');
+  busy = true;
+  updateControls();
   $('alert').hidden = true;
+  render(preview.original, 'Model’s guess', false);
   const label = $('go').querySelector('span');
   label.textContent = 'Testing the stitches…';
   copy('hint', 'Checking the shape, color and trim.');
@@ -155,7 +207,7 @@ async function pull() {
     copy(
       'hint',
       pair === preview
-        ? 'The model saw a ' + pair.changed.prediction + '. Waiting for the repair…'
+        ? 'The model saw a ' + pair.changed.prediction + '. Waiting for the experiment…'
         : 'The model called this ' + pair.original.motif + ' a ' + pair.changed.prediction + '.',
     );
   }
@@ -170,28 +222,35 @@ async function pull() {
       localStorage.setItem('knitpick-last', run.id);
       $('last').hidden = false;
     } catch {}
-    if (run.changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (run.changed) {
       showFlip(run);
-      await sleep(Math.max(0, shownAt + 1800 - performance.now()));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await sleep(Math.max(0, shownAt + 1800 - performance.now()));
+      }
     }
+    showMode(run.mode, run);
     results();
+    if (restoreFocus && document.activeElement === document.body) $('outcome').focus();
   } catch (e) {
     showFlip(preview);
     fail(e);
     label.textContent = 'Retry experiment';
     copy(
       'hint',
-      preview.changed ? 'The preview caught a shortcut. No repair result.' : 'No result was substituted.',
+      preview.changed
+        ? 'The model changed its guess. The repair didn’t finish.'
+        : 'No experiment result.',
     );
   } finally {
-    lock(false);
+    busy = false;
+    updateControls();
+    if (restoreFocus && document.activeElement === document.body) $('go').focus();
   }
 }
 function swapped(pair = run) {
   return ['yarn', 'trim'].filter((key) => pair.original[key] !== pair.changed[key]).join(' and ');
 }
 function results() {
-  ++version;
   sample = run.sample;
   $('alert').hidden = $('challenge').hidden = $('samples').hidden = true;
   $('steps').hidden = $('results').hidden = false;
@@ -201,10 +260,11 @@ function results() {
   [run.original, run.changed, run.repaired].forEach((f, i) => {
     if (!f) return;
     const b = document.createElement('button');
+    const step = $('steps').children.length;
     b.textContent = labels[i];
     b.onclick = () => {
-      select('steps', i);
-      render(f, ['First guess', 'Wrong guess', 'New guess'][i]);
+      select('steps', step);
+      render(f, ['First guess', 'Wrong guess', 'After retraining'][i]);
     };
     $('steps').append(b);
   });
@@ -218,22 +278,24 @@ function results() {
   };
   copy('outcome', title[run.status]);
   const retrieved = run.retrieval.source === 'pinecone' ? 'Pinecone' : 'the offline sample';
-  copy(
-    'summary',
-    run.status === 'keep'
-      ? 'A ' +
-          run.changed.yarn +
-          ' ' +
-          run.changed.motif +
-          ' fooled the model. Knitpick retrained it with ' +
-          run.retrieval.ids.length +
-          ' examples from ' +
-          retrieved +
-          '. Now it gets both colors right for this ' +
-          run.changed.motif +
-          '.'
-      : run.reason,
-  );
+  let summary = run.reason;
+  if (run.status === 'keep') {
+    const other = run.original.motif === 'reindeer' ? 'tree' : 'reindeer';
+    const misses = 48 - run.scores.by_motif.matched[other];
+    summary =
+      'After ' +
+      run.retrieval.ids.length +
+      ' examples from ' +
+      retrieved +
+      ', the model gets this ' +
+      run.original.motif +
+      ' right in both colors.';
+    if (misses > 0) {
+      summary +=
+        ' It still misses ' + misses + ' of 48 ' + (other === 'tree' ? 'trees.' : 'reindeer.');
+    }
+  }
+  copy('summary', summary);
   if (run.scores) {
     const caption = document.createElement('b');
     caption.textContent = 'Correct predictions on unseen sweaters';
@@ -261,10 +323,11 @@ function results() {
 function dialog(guide) {
   $('guide').hidden = !guide;
   $('evidence').hidden = guide;
+  $('info').setAttribute('aria-labelledby', guide ? 'guideTitle' : 'evidenceTitle');
   $('info').showModal();
 }
 btn('about', () => dialog(true));
-btn('again', () => choose((sample + 1) % 4));
+btn('again', () => choose((sample + 1) % samples.length, document.activeElement === $('again')));
 btn('proof', () => {
   const card = $('details');
   card.replaceChildren();
@@ -281,24 +344,25 @@ btn('proof', () => {
       samples[run.sample],
   );
   add(
-    'Observed — ' +
-      name(run.original.prediction) +
+    name(run.original.prediction) +
       ' at ' +
       pct(run.original) +
       (run.changed
-        ? ' became ' +
+        ? ' changed to ' +
           run.changed.prediction +
           ' at ' +
           pct(run.changed) +
-          ' after swapping ' + swapped() + '. The 24 × 24 shape stayed identical.'
+          ' after swapping ' +
+          swapped() +
+          '. The 24 × 24 shape stayed identical.'
         : '.'),
   );
   if (run.scores) {
     const b = run.scores.by_motif;
     add(
-      'Tested — ' +
+      'Knitpick compared ' +
         run.retrieval.ids.length +
-        ' similar examples against the same number chosen at random. The validation set has 48 new shapes in two colors.',
+        ' similar examples with a random draw from all 192 sweaters. The test covers 48 new shapes in both colors.',
     );
     add(
       'Reindeer ' +
@@ -309,11 +373,11 @@ btn('proof', () => {
         b.baseline.tree +
         ' → ' +
         b.matched.tree +
-        ' of 48. The other motif can still be fooled.',
+        ' of 48.',
     );
     if (run.sample === 0 || run.sample === 1) {
       add(
-        'Separate audit — the targeted repair scored 72/96. Training on shape alone scored 96/96. Keep this regression case, but drop color and trim for this task.',
+        'In a separate audit, after filtering by motif and color, random picks tied the nearest matches at 72/96. Shape alone scored 96/96.',
       );
     }
     const d = document.createElement('details'),
@@ -323,8 +387,18 @@ btn('proof', () => {
     d.append(summary, run.retrieval.ids.join(', '));
     card.append(d);
   }
-  add('Decision — ' + run.reason);
-  add('Saved on the server for this browser. Use the JSON file for independent local replay.');
+  add(
+    run.status === 'keep'
+      ? 'Knitpick kept this repair. Both colors passed and neither design lost accuracy.'
+      : run.reason,
+  );
+  add(
+    run.changed
+      ? 'Test both patterns on your next model. Both should read ' +
+          run.original.motif +
+          '.'
+      : 'Download the JSON to replay this run locally.',
+  );
   dialog(false);
 });
 btn('download', () => {
@@ -337,16 +411,39 @@ btn('download', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 });
 btn('last', async () => {
-  if (busy) return;
-  lock(true);
+  if (busy || previewRequest) return;
+  const restoreFocus = document.activeElement === $('last');
+  let id;
+  busy = true;
+  updateControls();
+  $('alert').hidden = true;
   try {
-    run = await fetchData('/api/runs/' + encodeURIComponent(localStorage.getItem('knitpick-last')));
+    id = localStorage.getItem('knitpick-last');
+    if (!id) {
+      $('last').hidden = true;
+      throw new Error('This browser no longer has a saved run. Try another sweater.');
+    }
+    run = await fetchData('/api/runs/' + encodeURIComponent(id));
+    showMode(run.mode, run);
     results();
-    showMode(run.mode);
+    if (restoreFocus && document.activeElement === document.body) $('outcome').focus();
   } catch (e) {
+    if (e.status === 404) {
+      // A different tab may have saved a newer run while this request was in flight.
+      try {
+        const current = localStorage.getItem('knitpick-last');
+        if (current === id) localStorage.removeItem('knitpick-last');
+        $('last').hidden = !current || current === id;
+      } catch {}
+    }
     fail(e);
   } finally {
-    lock(false);
+    busy = false;
+    updateControls();
+    if (restoreFocus && document.activeElement === document.body) {
+      const primary = $('results').hidden ? $('go') : $('again');
+      ($('last').hidden ? primary : $('last')).focus();
+    }
   }
 });
 try {

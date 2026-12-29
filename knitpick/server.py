@@ -5,10 +5,10 @@ import asyncio
 import hashlib
 import ipaddress
 import json
+import logging
 import re
 import secrets
 import sqlite3
-import threading
 import time
 from collections import deque
 from contextlib import closing
@@ -24,8 +24,12 @@ from . import engine, gateway
 
 MAX_RECEIPTS = 2000
 MAX_PER_SESSION = 12
+MAX_PER_SOURCE = 30
+MAX_SESSION_FAILURES = 24
+MAX_SOURCE_FAILURES = 60
 COOKIE = "knitpick_session"
 STATIC = Path(__file__).with_name("static")
+LOG = logging.getLogger("uvicorn.error")
 
 
 class ReceiptStore:
@@ -89,8 +93,9 @@ def source_bucket(request):
 def build_app(db_path, offline=False):
     app = FastAPI(openapi_url=None)
     store = ReceiptStore(db_path)
-    slots = threading.BoundedSemaphore(4)
-    starts: deque[tuple[float, str, bytes]] = deque()
+    starts: deque[float] = deque()
+    outcomes: deque[tuple[float, str, bytes, bool]] = deque()
+    pending: dict[object, tuple[str, bytes]] = {}
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
@@ -170,33 +175,87 @@ def build_app(db_path, offline=False):
         session = session_id(token)
         start = time.monotonic()
         source = source_bucket(request)
-        while starts and start - starts[0][0] >= 60:
+        while starts and start - starts[0] >= 60:
             starts.popleft()
+        while outcomes and start - outcomes[0][0] >= 60:
+            outcomes.popleft()
         if len(starts) >= 120:
             return error(429, "The lab is at capacity. Try again in a minute.")
-        if sum(s == session for _, s, _ in starts) >= 12:
+        # Reserve room for either outcome until the run completes.
+        session_pending = sum(s == session for s, _ in pending.values())
+        source_pending = sum(addr == source for _, addr in pending.values())
+        session_successes = sum(saved for _, s, _, saved in outcomes if s == session)
+        source_successes = sum(saved for _, _, addr, saved in outcomes if addr == source)
+        if session_successes + session_pending >= MAX_PER_SESSION:
             return error(429, "Too many runs in this browser. Wait a minute.")
-        if sum(addr == source for _, _, addr in starts) >= 30:
+        if source_successes + source_pending >= MAX_PER_SOURCE:
             return error(429, "Too many runs from this network. Try again in a minute.")
-        if not slots.acquire(blocking=False):
+        session_failures = sum(not saved for _, s, _, saved in outcomes if s == session)
+        source_failures = sum(not saved for _, _, addr, saved in outcomes if addr == source)
+        if session_failures + session_pending >= MAX_SESSION_FAILURES:
+            return error(429, "Too many failed runs in this browser. Wait a minute.")
+        if source_failures + source_pending >= MAX_SOURCE_FAILURES:
+            return error(429, "Too many failed runs from this network. Try again in a minute.")
+        if len(pending) >= 4:
             return error(503, "All four needles are busy. Try again in a few seconds.")
-        starts.append((start, session, source))
+        starts.append(start)
+        reservation = object()
+        pending[reservation] = (session, source)
+        saving = False
+        deadline = start + gateway.QUERY_BUDGET
+
+        def compute():
+            if not offline and time.monotonic() >= deadline:
+                raise TimeoutError
+            return engine.run(sample, None if offline else gateway.query)
+
+        def finish(job):
+            # Only the event loop touches pending. Keep a slot while a timed-out worker exits.
+            exc = None if job.cancelled() else job.exception()
+            saved = saving and not job.cancelled() and exc is None
+            del pending[reservation]
+            outcomes.append((time.monotonic(), session, source, saved))
+
+        job = asyncio.create_task(run_in_threadpool(compute))
         try:
-            result = await run_in_threadpool(engine.run, sample, None if offline else gateway.query)
+            if offline:
+                result = await asyncio.shield(job)
+            else:
+                result = await asyncio.wait_for(asyncio.shield(job), deadline - time.monotonic())
+                if time.monotonic() >= deadline:
+                    raise TimeoutError
             result = dict(
                 result,
                 id=secrets.token_urlsafe(24),
                 elapsed_ms=round((time.monotonic() - start) * 1000),
             )
-            await run_in_threadpool(store.put, result["id"], session, result)
-        except (gateway.ConnectorError, engine.InvalidMatch):
+            job = asyncio.create_task(run_in_threadpool(store.put, result["id"], session, result))
+            saving = True
+            await asyncio.shield(job)
+        except (TimeoutError, gateway.ConnectorError, engine.InvalidMatch) as exc:
+            stage = "deadline" if isinstance(exc, TimeoutError) else "retrieval"
+            if isinstance(exc, engine.InvalidMatch):
+                stage = "match_verification"
+            LOG.info(
+                "Run stage=%s outcome=error elapsed_ms=%d",
+                stage,
+                round((time.monotonic() - start) * 1000),
+            )
             if offline:
                 return error(503, "The offline sample could not be verified.")
-            return error(503, "Pinecone could not supply verified matches. Retry the live run.")
+            return error(503, "I couldn’t verify the Pinecone results. Please try again.")
         except sqlite3.Error:
+            LOG.info(
+                "Run stage=storage outcome=error elapsed_ms=%d",
+                round((time.monotonic() - start) * 1000),
+            )
             return error(503, "Could not save this run. Try again.")
         finally:
-            slots.release()
+            if job.done():
+                finish(job)
+            else:
+                # A timed out engine result cannot reach storage. Retain its slot until it exits.
+                job.add_done_callback(finish)
         response = JSONResponse(result)
         response.set_cookie(
             COOKIE,
