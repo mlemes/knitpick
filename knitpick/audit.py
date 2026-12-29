@@ -17,19 +17,29 @@ def audit():
         run = engine.run(sample)
         models = engine.fit_models(run["retrieval"]["ids"], sample)
         report = engine.score(models, "audit")
+        # These are the same filters used for this sample's retrieved examples.
+        filters = {"motif": run["changed"]["motif"], "yarn": run["changed"]["yarn"]}
+        eligible = [swatch for swatch in engine.POOL.values() if engine.matches(swatch, filters)]
         rows.append(
-            {"sample": sample, "status": run["status"], "shape_only": shape_score, **report}
+            {
+                "sample": sample,
+                "status": run["status"],
+                "shape_only": shape_score,
+                "filtered_random_32": random_draws(eligible),
+                **report,
+            }
         )
+    return {"results": rows, "random_32": random_draws(list(engine.POOL.values()))}
+
+
+def random_draws(pool):
     controls = {}
     for offset in range(32):
-        control = random.Random(SEED + offset).sample(list(engine.POOL.values()), engine.K)
-        controls[str(offset)] = train((*DATA["train"], *control))
+        draw = random.Random(SEED + offset).sample(pool, engine.K)
+        controls[str(offset)] = train((*DATA["train"], *draw))
     scores = engine.score(controls, "audit")
-    counts = [scores[k] for k in controls]
-    return {
-        "results": rows,
-        "random_32": {"min": min(counts), "median": median(counts), "max": max(counts)},
-    }
+    counts = [scores[key] for key in controls]
+    return {"min": min(counts), "median": median(counts), "max": max(counts)}
 
 
 if __name__ == "__main__":

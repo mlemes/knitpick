@@ -4,6 +4,11 @@
       "sample": 0,
       "status": "keep",
       "shape_only": 96,
+      "filtered_random_32": {
+        "min": 72,
+        "median": 72.0,
+        "max": 72
+      },
       "total": 96,
       "by_motif": {
         "baseline": {
@@ -27,6 +32,11 @@
       "sample": 1,
       "status": "keep",
       "shape_only": 96,
+      "filtered_random_32": {
+        "min": 72,
+        "median": 72.0,
+        "max": 72
+      },
       "total": 96,
       "by_motif": {
         "baseline": {
