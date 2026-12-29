@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:00:04,220
+My model is 93% sure. Does it see antlers or just red yarn?
+
+2
+00:00:04,220 --> 00:00:08,410
+Knitpick found the smallest change that broke the prediction.
+
+3
+00:00:08,410 --> 00:00:13,290
+Here is the original. The model saw only red reindeer in training.
+
+4
+00:00:13,290 --> 00:00:17,950
+The same 24 × 24 pattern in green. Now it says tree.
+
+5
+00:00:17,950 --> 00:00:22,650
+A Fly Sprite fitted a new model with eight matches from Pinecone.
+
+6
+00:00:22,650 --> 00:00:28,080
+Eight random examples scored 48 out of 96. Knitpick scored 72.
+
+7
+00:00:28,080 --> 00:00:32,090
+The agent kept this case. It still gets half the trees wrong.
+
+8
+00:00:32,090 --> 00:00:36,090
+These are the actual IDs from the native Pinecone connector.
+
+9
+00:00:36,090 --> 00:00:40,220
+On a separate audit, the simpler fix wins. Drop color and trim.
+
+10
+00:00:40,220 --> 00:00:45,230
+I can replay the saved predictions locally, without an account.
+
+11
+00:00:45,230 --> 00:00:50,650
+What happens if I start with a green tree?
+
+12
+00:00:50,650 --> 00:00:56,080
+The reverse mistake. A red tree gets called a reindeer.
+
+13
+00:00:56,080 --> 00:01:01,070
+A fresh search repairs this pair without changing the shared model.
+
+14
+00:01:01,070 --> 00:01:03,820
+Here is an intentionally difficult starting guess.
+
+15
+00:01:03,820 --> 00:01:10,950
+Already wrong. Knitpick flags the error and skips retrieval.
+
+16
+00:01:10,950 --> 00:01:14,549
+Knitpick • Catch a shortcut before you ship.
