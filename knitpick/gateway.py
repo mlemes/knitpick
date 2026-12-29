@@ -38,9 +38,10 @@ def request(path, payload=None):
     """Call a fixed internal host. Never follow redirects or log response bodies."""
     target = _prefix() + path
     body = None if payload is None else json.dumps(payload, allow_nan=False)
-    attempts = 2 if path == QUERY else 1
-    for attempt in range(attempts):
-        client = HTTPConnection("sprite.internal", timeout=4 if path == QUERY else 20)
+    # Allow a cold query more time on retry. Never retry administrative writes.
+    timeouts = (4, 9) if path == QUERY else (20,)
+    for attempt, timeout in enumerate(timeouts):
+        client = HTTPConnection("sprite.internal", timeout=timeout)
         try:
             client.request(
                 "POST" if body else "GET",
@@ -66,7 +67,7 @@ def request(path, payload=None):
             pass
         finally:
             client.close()
-        if attempt + 1 < attempts:
+        if attempt + 1 < len(timeouts):
             time.sleep(0.25)
     raise ConnectorError("Pinecone is temporarily unavailable. Try again.")
 

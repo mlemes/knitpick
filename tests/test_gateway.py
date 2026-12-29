@@ -45,3 +45,17 @@ class GatewayTest(unittest.TestCase):
         response.status = 200
         response.read.return_value = b'{"matches":[{"id":"a"}]}'
         self.assertEqual(gateway.query([1], {"motif": "tree"}, 1), ["a"])
+
+    @patch("knitpick.gateway._prefix", return_value="/v1/gateway/pinecone/test")
+    @patch("knitpick.gateway.HTTPConnection")
+    @patch("knitpick.gateway.time.sleep")
+    def test_query_timeout_allows_one_longer_retry(self, sleep, connection, prefix):
+        client = connection.return_value
+        response = client.getresponse.return_value
+        response.status = 200
+        response.read.return_value = b'{"matches":[{"id":"a"}]}'
+        client.getresponse.side_effect = [TimeoutError(), response]
+        self.assertEqual(gateway.query([1], {}, 1), ["a"])
+        self.assertEqual([c.kwargs["timeout"] for c in connection.call_args_list], [4, 9])
+        self.assertEqual(client.close.call_count, 2)
+        sleep.assert_called_once_with(0.25)

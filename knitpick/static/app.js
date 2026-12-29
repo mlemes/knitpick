@@ -22,7 +22,7 @@ function select(el, n) {
 }
 async function fetchData(url, options = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 17000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const response = await fetch(url, { signal: controller.signal, ...options });
     const data = await response.json();
