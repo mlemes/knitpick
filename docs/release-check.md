@@ -4,6 +4,8 @@ On December 30, 2026, each of ten fresh visitors saw **DO NOT SHIP** after one c
 
 [Review this build privately](deploy.md#review-v2-without-replacing-v1) · [Tested source](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) · [Ten visits and search results](release-results.json) · [Submission guide](submission.md)
 
+The timings and receipts below belong to the linked revision. The [later wording fix](verification.md#reading-the-cuff) changes the browser summary only.
+
 ## What I measured
 
 I used the [sequential test plan](retry-protocol.md) and its ten-second deadline on a separate worker on the same Fly Sprite. Parallel reads were off. Five Chrome sessions used desktop dimensions and five used phone dimensions. I stopped the Sprite cold before each visit, waited at least 90 seconds on visits 3 and 6 and at least five seconds on the rest. Every session used the red reindeer. I kept all ten observations.

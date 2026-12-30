@@ -34,6 +34,10 @@ Start `uv run --frozen python -m knitpick.server --offline --port 8722` and run 
 - The blocked export lost `sample-0-1` and gained `sample-1-1`. The shape-only export gained the latter without losing any case. The independent six-case ticket example flagged `bill-invoice` and exited 1. Correcting the training labels recovered it and exited 0.
 - The [audit](audit.json) and [offline ranking study](ranking-results.json) reproduced byte for byte. The ranking [protocol](ranking-protocol.md) was frozen before scoring. Its original SHA-256 was `d4e83cbeaacb2846be46f480d46e87ea67d4c5fdf1d81c5d06f73b281b86cb38`. Append one blank line at EOF to reproduce that hash. The original pool yielded 40/40 regressions per motif. In the expanded data 10 of 16 reindeer blocks and 16 of 16 tree blocks qualified. There were 779 regressions among 806 eligible probes. Nearest lost to filtered random on reindeer by 1.29 percentage points and won on trees by 2.93. Its overall gain of 1.31 points missed the 10-point threshold. Against farthest and diverse selection the gains were both 6.25 points. The expansion stopped offline.
 
+## Reading the cuff
+
+The [browser checks](../tools/browser_smoke.py) exercise both starting motifs before and after **Try shape only** at all four sizes. The summary names the failed example and its wrong label. After promotion, repeating the red reindeer breaks a red tree, and repeating the green tree breaks a green reindeer. The cuff counts broken saved predictions across both pairs. The model and verdict are unchanged.
+
 ## Private live checks
 
 The Fly Sprite ran Python 3.14.8 with the locked environment, its own v2 SQLite file and the existing native Pinecone connector. The connector allows only the query path. No expansion data was imported. Both color repairs used eight distinct IDs each. See the [live evidence panel](proof.png), [download](review.json), [shape-only result](promote.png) and [recovery download](recovery.json).
@@ -61,6 +65,6 @@ Discovery succeeded on both failures. The gateway timed out waiting for headers 
 
 ## Film and remaining checks
 
-The [74.5-second demo](knitpick.mp4) records a successful live run through the private Fly tunnel. From about 41 to 61 seconds it displays formatted stdout and exit codes from local commands run on the actual downloads and synthetic tickets. Those commands and the shape-only fit do no fresh retrieval. The film returns to the same saved suite for the final challenge. It uses the original Christmas instrumental made with Sound and [English captions](knitpick.srt). FFmpeg decoded the file and Chrome played the local file to the end.
+The [74.5-second demo](knitpick.mp4) records a successful live run through the private Fly tunnel. From about 41 to 61 seconds it displays formatted stdout and exit codes from local commands run on the actual downloads and synthetic tickets. Those commands and the shape-only fit do no fresh retrieval. The film returns to the same saved suite for the final challenge. It uses the original Christmas instrumental made with Sound and [English captions](knitpick.srt). FFmpeg decoded the file and Chrome played the local file to the end. The recording predates the wording change that names the wrong prediction and explains the cuff count.
 
 The [release checklist](submission.md) covers the public link, independent viewers, partner checks and posting approvals. No public availability or prize outcome is implied.

@@ -69,7 +69,7 @@ The live app needs two logical queries for a first comparison and one for a late
 
 ## Review v2 without replacing v1
 
-The December 30 review uses the [tested revision](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) in a separate directory. It runs the default sequential policy. No new Sprite, public endpoint, index, connector or dependency install is needed. To use this existing private worker, check the settings and start a tunnel from an authenticated terminal.
+The December 30 timing run used the [tested revision](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) in a separate directory. The worker and directory names keep that revision ID. The [updated summary](verification.md#reading-the-cuff) is served from the same directory. For deployment, verify the files against the current reviewed checkout. The worker uses the default sequential policy. No new Sprite, public endpoint, index, connector or dependency install is needed. To use this existing private worker, check the settings and start a tunnel from an authenticated terminal.
 
 ```sh
 ORG=personal

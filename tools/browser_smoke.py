@@ -60,6 +60,23 @@ def check_review(page: Page, receipt: dict[str, Any]) -> None:
     check_overflow(page)
 
 
+def check_loss_explanation(
+    page: Page, receipt: dict[str, Any], color: str, motif: str, mistaken: str
+) -> None:
+    assert receipt["verdict"] == "block" and receipt["lost"] > 0
+    summary = page.locator("#summary")
+    expect(summary).to_contain_text(re.compile(rf"{color} {motif}[^.]*{mistaken}", re.IGNORECASE))
+    expect(summary).to_contain_text(
+        re.compile(r"\bkept\b.*\b(?:old|previous|reference) model\b", re.IGNORECASE)
+    )
+    text = summary.inner_text().lower()
+    assert re.search(
+        r"\b(?:one|1|each)\b[^.]*\bstitch\b[^.]*\b(?:saved|protected)\b[^.]*\bprediction",
+        text,
+    )
+    assert not re.search(r"stitch[^.]*marks? the sweater", text)
+
+
 def post_click(
     page: Page, selector: str, requests: list[dict[str, Any]], action: str
 ) -> dict[str, Any]:
@@ -129,6 +146,7 @@ def check(page: Page) -> None:
     assert receipt["validation"]["before"] == receipt["validation"]["after"]
     assert receipt["validation"]["gained"] == receipt["validation"]["lost"] == 24
     assert receipt["lost"] > 0 and receipt["verdict"] == "block"
+    check_loss_explanation(page, receipt, "green", "reindeer", "tree")
     expect(page.locator("#outcome")).to_have_text("Same score. What broke?")
     expect(page.locator("#verdict")).to_have_text("DO NOT SHIP")
     losses = [
@@ -174,6 +192,18 @@ def check(page: Page) -> None:
     expect(page.locator("#verdict")).to_have_text("PROMOTE")
     check_review(page, promoted)
 
+    # Both blocked comparisons use the same retained shape-only champion.
+    for sample, color, motif, mistaken in (
+        (0, "red", "tree", "reindeer"),
+        (1, "green", "reindeer", "tree"),
+    ):
+        page.locator("#again").click()
+        page.locator("#samples button").nth(sample).click()
+        repeated = post_click(page, "#go", requests, "compare")["receipt"]
+        assert repeated["sample"] == sample
+        check_review(page, repeated)
+        check_loss_explanation(page, repeated, color, motif, mistaken)
+
     reset = post_click(page, "#reset", requests, "reset")
     assert reset["receipt"] is None
     expect(page.locator("#go")).to_be_enabled()
@@ -184,6 +214,7 @@ def check(page: Page) -> None:
     assert tree["version"] == 2 and tree["sample"] == 1
     expect(page.locator("#outcome")).to_be_visible()
     check_review(page, tree)
+    check_loss_explanation(page, tree, "red", "tree", "reindeer")
 
     page.locator("#again").click()
     page.locator("#samples button").nth(2).click()
@@ -195,6 +226,8 @@ def check(page: Page) -> None:
     expect(page.locator("#scores")).to_be_empty()
     check_frames(page, trial)
     check_overflow(page)
+    saved = page.evaluate("async () => (await fetch('/api/v2/suite')).json()")
+    assert saved["receipt"] == tree
 
 
 def check_lost_response_recovery(page: Page) -> None:

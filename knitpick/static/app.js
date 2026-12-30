@@ -394,6 +394,7 @@ function protectedChanges(receipt) {
       return [{
         lost,
         sweater: yarn + ' ' + expected,
+        predictionAfter: after[variant],
         text: version + ' (' + original.toLowerCase() + ' pair) · ' +
           name(prediction) + ' → ' + name(after[variant]),
       }];
@@ -478,11 +479,14 @@ function results(receipt, { fresh = false, reusedReference = false } = {}) {
     receipt.verdict === 'promote' ? 'The challenger passed.' : 'The reference stays.');
   validation(receipt);
   const changes = protectedChanges(receipt);
-  const losses = changes.filter((change) => change.lost).map((change) => 'a ' + change.sweater);
+  const losses = changes.filter((change) => change.lost);
   copy('summary', receipt.lost
-    ? 'The new model lost ' + new Intl.ListFormat('en').format(losses) + '. I kept the old model. ' +
-      (receipt.lost === 1 ? 'The loose stitch marks the sweater it got wrong.' :
-        'Each loose stitch marks a newly wrong prediction in the protected pairs.')
+    ? 'The update called ' + new Intl.ListFormat('en').format(
+      losses.map((change) => 'a ' + change.sweater + ' a ' + change.predictionAfter),
+    ) + '. I kept the previous model. ' +
+      (receipt.lost === 1
+        ? 'One loose stitch means one saved prediction broke.'
+        : receipt.lost + ' loose stitches mean ' + receipt.lost + ' saved predictions broke.')
     : receipt.verdict === 'promote'
       ? 'The new model fixed the target pair without losing a protected prediction. I promoted it.'
       : 'I kept the old model. ' + receipt.reason);

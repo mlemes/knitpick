@@ -12,7 +12,7 @@
 
 Click once. Change the yarn from red to green and a reindeer becomes a tree in my model’s eyes. The Fly Sprite asks its native Pinecone connector for eight examples to repair each of two mistakes. It trains two models, then checks them on the same sweaters.
 
-Both score **72/96**. One fixes 24 mistakes and breaks 24 other predictions. A loose stitch marks the one saved check that broke. Knitpick blocks the update and keeps the previous model. Choose **Try shape only** to test a simpler model that ignores color. Come back in the same browser to see what the Sprite kept.
+Both score **72/96**. One fixes 24 mistakes and breaks 24 other predictions. The cuff loses one stitch for each saved prediction that broke. Here, the update called a green reindeer a tree. Knitpick blocks the update and keeps the previous model. Choose **Try shape only** to test a simpler model that ignores color. Come back in the same browser to see what the Sprite kept.
 
 ![Two repairs with the same score and one broken stitch](docs/repair.png)
 
