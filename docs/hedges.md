@@ -43,4 +43,4 @@ Keep this option off by default. The [sequential test](retries.md) passed 8/10 i
 
 The last backup starts at 1.5 seconds and can wait three more. That lets Knitpick report a persistent stall sooner than the roughly 9.3 seconds we saw with sequential retries. It also gives a slow service less time to recover and can spend extra reads. The client logs cannot tell us where the three calls stalled upstream.
 
-I removed the temporary worker and its database after verification. V1 still serves the private endpoint.
+I removed the temporary worker and its database after verification. At the end of that test, v1 still served the private endpoint.

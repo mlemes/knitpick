@@ -2,7 +2,7 @@
 
 On December 30, 2026, each of ten fresh visitors saw **DO NOT SHIP** after one click. The median was **9.44 seconds from first navigation** and **1.00 second from the click**. The slowest verdict appeared after 11.43 seconds.
 
-[Review this build privately](deploy.md#review-v2-without-replacing-v1) · [Tested source](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) · [Ten visits and search results](release-results.json) · [Submission guide](submission.md)
+[Private test setup](deploy.md#review-v2-without-replacing-v1) · [Tested source](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) · [Ten visits and search results](release-results.json) · [Check the live result](submission.md)
 
 The timings and receipts below belong to the linked revision. The [later wording fix](verification.md#reading-the-cuff) changes the browser summary only.
 
@@ -34,6 +34,6 @@ The [clean checkout checks](verification.md#local-results) passed, including 93 
 
 I kept sequential reads. Neither this test nor the [earlier run](retries.md) observed a successful retry. The [parallel experiment](hedges.md) saw no backup wins. These were different time windows. This pass cannot explain the earlier header timeouts or rule out another one. If a live request stalls, look for **Retry review** and verify the saved state before retrying. Count a missed first click as a miss.
 
-The service on 8080 still runs v1. After testing I checked all 18 original files, the original registration and a successful v1 preview. The v2 worker on loopback port 8081 matched all 24 expected files and uses a separate SQLite database. Its integrity check passed. GitHub remained private and anonymous access to the regular Sprite URL redirected to authentication.
+During these trials, v1 served port 8080. I checked its 18 files, the service configuration and the private preview. All 24 files on the v2 worker matched the expected hashes. Its separate SQLite database passed an integrity check.
 
-Keep publication on hold. The remaining checks require a signed-out clone, a public HTTPS test and independent first-time viewers. The [submission guide](submission.md) lists the order and approvals.
+The [public check](submission.md) covers the later switch to v2 on port 8080. These private timings exclude the public HTTPS route.

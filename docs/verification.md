@@ -1,6 +1,6 @@
 # How to check Knitpick
 
-**V2 passed its [private release check](release-check.md).** All ten first clicks worked with sequential reads. We still need a signed-out HTTPS test and a study with first-time viewers. This is a small sample. The earlier [sequential test](retries.md) passed 8/10 and the [parallel test](hedges.md) passed 9/10. The [matched test](timing.md) reached 6/10 with ten seconds and 7/10 with sixteen seconds. The [December 29 sample](#cold-start-sample) reached 8/10. The [independent digit study](digit-check.md) checks the local comparison command.
+**V2 passed its [private release check](release-check.md).** All ten first clicks worked with sequential reads. I tested [signed-out HTTPS](submission.md) separately. The browser tests measure timing and correctness. They can’t tell me how quickly a new visitor understands the idea. This is a small sample. The earlier [sequential test](retries.md) passed 8/10 and the [parallel test](hedges.md) passed 9/10. The [matched test](timing.md) reached 6/10 with ten seconds and 7/10 with sixteen seconds. The [December 29 sample](#cold-start-sample) reached 8/10. The [independent digit study](digit-check.md) checks the local comparison command.
 
 ## Reproduce locally
 
@@ -67,4 +67,4 @@ Discovery succeeded on both failures. The gateway timed out waiting for headers 
 
 The [74.5-second demo](knitpick.mp4) records a successful live run through the private Fly tunnel. From about 41 to 61 seconds it displays formatted stdout and exit codes from local commands run on the actual downloads and synthetic tickets. Those commands and the shape-only fit do no fresh retrieval. The film returns to the same saved suite for the final challenge. It uses the original Christmas instrumental made with Sound and [English captions](knitpick.srt). FFmpeg decoded the file and Chrome played the local file to the end. The recording predates the wording change that names the wrong prediction and explains the cuff count.
 
-The [release checklist](submission.md) covers the public link, independent viewers, partner checks and posting approvals. No public availability or prize outcome is implied.
+[Try the live test](submission.md) or [read the captions](knitpick.srt).

@@ -30,7 +30,7 @@ The [gateway client](../knitpick/gateway.py) completed discovery on all 33 searc
 
 The [server](../knitpick/server.py) reserves up to 250 ms to save. Each search gets at most four seconds on the first try, a 250 ms pause and at most nine seconds on retry. The shorter deadline cut retries off at 5.35–5.41 seconds. The longer one let them run for about nine seconds. Median server time to failure went from 9.76 to 13.35 seconds. Increasing the shared budget again would leave that single-search limit in place.
 
-**Next check.** Compare the gateway’s arrival, forwarding and response timestamps for a failed search and a successful one. The app logs alone cannot assign the delay to Fly or Pinecone. Until that gap is understood, I would keep v1 on the private endpoint.
+**Next check.** Compare the gateway’s arrival, forwarding and response timestamps for a failed search and a successful one. The app logs alone cannot assign the delay to Fly or Pinecone. I kept v1 on the private endpoint during this experiment. The [later release check](release-check.md) covers the next build.
 
 ## How I checked the result
 

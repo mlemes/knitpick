@@ -1,8 +1,8 @@
-# Deploy a private review build
+# Deploy Knitpick on a Fly Sprite
 
 This guide uses one Sprites 2 computer, a current [Fly CLI](https://docs.fly.io/sprites/quickstart) and a dedicated [Pinecone Starter project](https://www.pinecone.io/pricing/). Run from the repository root. Never put a provider key in an environment file, a CLI argument, the browser app or a Sprite.
 
-For the current installation, check costs and skip to [Review v2 without replacing v1](#review-v2-without-replacing-v1). The install instructions are for a fresh setup.
+For a new installation, follow the steps below. The [side-by-side test](#review-v2-without-replacing-v1) and [rollback](#restore-the-previous-private-service) describe my original installation. The public demo now serves v2 on port 8080.
 
 ## Check cost and access first
 
@@ -69,7 +69,7 @@ The live app needs two logical queries for a first comparison and one for a late
 
 ## Review v2 without replacing v1
 
-The December 30 timing run used the [tested revision](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) in a separate directory. The worker and directory names keep that revision ID. The [updated summary](verification.md#reading-the-cuff) is served from the same directory. For deployment, verify the files against the current reviewed checkout. The worker uses the default sequential policy. No new Sprite, public endpoint, index, connector or dependency install is needed. To use this existing private worker, check the settings and start a tunnel from an authenticated terminal.
+The December 30 timing run used the [tested revision](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) in a separate directory. The worker and directory names keep that revision ID. The [updated summary](verification.md#reading-the-cuff) is served from the same directory. For deployment, verify the files against the current reviewed checkout. The worker uses the default sequential policy. No new Sprite, public endpoint, index, connector or dependency install is needed. I stopped the private worker before the switch to v2. These commands show how I checked the original preview while v1 still served port 8080. Use them only on a private setup with the preview running.
 
 ```sh
 ORG=personal
@@ -81,7 +81,7 @@ fly sprites proxy -o "$ORG" -s "$S" 8737:8081
 
 Confirm `url-auth: sprite`. Visit [the v2 preview](http://127.0.0.1:8737/) in a fresh private browser window. Close other private windows first. V1 and v2 share the cookie name, and browser cookies ignore port numbers. Keep a separate profile for v1. If the tunnel is still waking, reload the page once it connects. Stop the local proxy with Ctrl-C. A cold stop affects both processes.
 
-The following registration documents how to recreate the worker if removed. Run it only if its name and port are free, after checking the source and lock hashes on the Sprite. The source directory and database belong to this review. The worker listens only on loopback. V1 keeps the `http` registration on 8080.
+The following registration documents how to recreate the worker if removed. Run it only if its name and port are free, after checking the source and lock hashes on the Sprite. The source directory and database belong to this review. The worker listens only on loopback. In that arrangement, v1 keeps the `http` registration on 8080.
 
 ```sh
 fly sprites services register -o "$ORG" -s "$S" kp-rc-6aa45d6 --restart always --cwd /home/sprite/knitpick-rc-6aa45d6 -- /home/sprite/knitpick-env/bin/python -B -m knitpick.server --host 127.0.0.1 --port 8081 --db /home/sprite/knitpick-data/rc-6aa45d6.sqlite3
@@ -113,4 +113,4 @@ Verify both original repairs, cookie isolation, persistence and connector access
 
 ## Public release
 
-Only after owner approval, update repository visibility and switch the Sprite URL using `fly sprites config update -o "$ORG" -s "$S" --url-auth public`. Test signed-out HTTPS from cold wake through a real POST. To close the URL use `--url-auth sprite`. Monitor costs through judging and stop before exhausting approved allowances. See the [checklist](submission.md) for the separate permissions for posting and submission.
+Only after owner approval, update repository visibility and switch the Sprite URL using `fly sprites config update -o "$ORG" -s "$S" --url-auth public`. Test signed-out HTTPS from cold wake through a real POST. To close the URL use `--url-auth sprite`. Monitor costs through judging and stop before exhausting approved allowances. Use the [browser checks](submission.md) to confirm the deployed version.

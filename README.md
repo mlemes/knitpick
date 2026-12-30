@@ -1,18 +1,18 @@
 # Knitpick
 
-**My new model got the same score and forgot 24 things it knew yesterday.** Knitpick is my personal testing agent. It catches old mistakes before I ship a classifier.
+**My model fixed 24 mistakes and made 24 new ones. The score stayed the same.** I built Knitpick to catch those regressions before I ship a classifier.
 
-[Private v1 Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the v2 demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
+[Try Knitpick on a Fly Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the 75-second demo](https://youtu.be/Zmz8uw6RIyI) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-**Private v2 preview.** [Try v2 through the Fly tunnel](docs/deploy.md#review-v2-without-replacing-v1) or run the offline sample below. All [ten private cold starts](docs/release-check.md) showed the correct verdict on the first click. The regular Sprite link still serves v1. Public access is pending.
+Choose **Pull the thread**. When I change the yarn from red to green, will my model still see a reindeer?
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
-## Pull the thread in v2
+## Why I kept the old model
 
-Click once. Change the yarn from red to green and a reindeer becomes a tree in my model’s eyes. The Fly Sprite asks its native Pinecone connector for eight examples to repair each of two mistakes. It trains two models, then checks them on the same sweaters.
+In green, the reindeer looks like a tree to my classifier. The Sprite uses its native Pinecone connector to find two sets of eight examples for two different repairs. It trains both models and tests them on the same 96 synthetic sweaters.
 
-Both score **72/96**. One fixes 24 mistakes and breaks 24 other predictions. The cuff loses one stitch for each saved prediction that broke. Here, the update called a green reindeer a tree. Knitpick blocks the update and keeps the previous model. Choose **Try shape only** to test a simpler model that ignores color. Come back in the same browser to see what the Sprite kept.
+Both score **72/96**. The second model gets 24 more answers right and loses 24 others, including one I had saved as a check. Each broken stitch on the cuff marks a failed check. Knitpick blocks the update and keeps the first model. Choose **Try shape only** to ignore color, then reload the page to see what the Sprite saved.
 
 ![Two repairs with the same score and one broken stitch](docs/repair.png)
 
@@ -54,4 +54,4 @@ I changed a digit reader from one nearest neighbor to a vote among five. It got 
 
 The connector’s returned IDs determine the training set. On a separate 96-case audit, random examples with the same motif and yarn filters tied the nearest matches at 72. Shape alone scored 96. A [second, offline study](docs/ranking-protocol.md) also failed to establish a useful ranking advantage. These tiny synthetic tasks demonstrate how to catch a regression. They tell us little about accuracy on real clothing or support tickets.
 
-[Submission guide](docs/submission.md) · [Why I built it](docs/decisions.md) · [Mobile view](docs/mobile.png) · [Captions](docs/knitpick.srt) · [Offline study results](docs/ranking-results.json)
+[Check my result](docs/submission.md) · [Download the video](docs/knitpick.mp4) · [Why I built it](docs/decisions.md) · [Mobile view](docs/mobile.png) · [Captions](docs/knitpick.srt) · [Offline study results](docs/ranking-results.json)
