@@ -45,6 +45,10 @@ Each preset is an input to the experiment. After a model is saved, it stays the 
 - A receipt is at most 64 KiB. Replay checks the generator seed, policy, IDs, shapes, predictions, scores and decision. The fingerprint catches inconsistent edits. It is reproducible, so it cannot prove who generated the file or that Pinecone served those IDs. The timestamp is metadata. A signed-out test of the public service remains a separate release check.
 - The v1 preview, one-repair endpoint and [receipt](example.json) stay compatible. The v1 receipt cache keeps up to 12 per session and 2,000 overall. Evicting one never removes a saved v2 decision. The deployment keeps the original v1 directory and database separate for [rollback](deploy.md).
 
+### Private timing check
+
+The [deadline experiment](timing.md) ran this same server in a temporary loopback process with a separate SQLite file. The launcher set `gateway.QUERY_BUDGET` before server startup. The browser cannot choose a deadline. Both settings queried the same live Pinecone index through the native connector. The ten-second default stays in the code. The private endpoint still serves v1.
+
 ## Local comparisons
 
 The [command](../knitpick/verify.py) replays a receipt with the same model code. A successful replay exits 0 even for a correctly recorded **block**. Use `--export DIR` on a v2 receipt to write three new files without overwriting an existing export. The separate `--compare OLD NEW` command accepts your own UTF-8 JSON Lines, with one object per line.

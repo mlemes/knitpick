@@ -2,13 +2,13 @@
 
 **My new model got the same score and forgot 24 things it knew yesterday.** Knitpick is my personal testing agent. It catches old mistakes before I ship a classifier.
 
-[Try the Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
+[Private v1 Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the v2 demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-The private Sprite is running the earlier build. The first private timing check passed 8 of 10 cold starts. Use the video or run it offline below. The sweater demo uses synthetic data.
+**The private Sprite still runs v1.** In [20 cold starts](docs/timing.md), v2 reached a decision on the first click 6/10 times with a ten-second deadline and 7/10 with sixteen seconds. Both missed my 9/10 target. Use the video or run v2 offline below. The sweater demo uses synthetic data.
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
-## Pull the thread
+## Pull the thread in v2
 
 Click once. Change the yarn from red to green and a reindeer becomes a tree in my model’s eyes. The Fly Sprite asks its native Pinecone connector for eight examples to repair each of two mistakes. It trains two models, then checks them on the same sweaters.
 
