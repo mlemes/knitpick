@@ -2,6 +2,8 @@
 
 This guide uses one Sprites 2 computer, a current [Fly CLI](https://docs.fly.io/sprites/quickstart) and a dedicated [Pinecone Starter project](https://www.pinecone.io/pricing/). Run from the repository root. Never put a provider key in an environment file, a CLI argument, the browser app or a Sprite.
 
+For the current installation, check costs and skip to [Review v2 without replacing v1](#review-v2-without-replacing-v1). The install instructions are for a fresh setup.
+
 ## Check cost and access first
 
 1. Sign into Fly. Check the organization name, billing plan, credit coverage, expiration dates, existing usage and the Sprites generation in the dashboard. A spend alert does not stop an invoice. Proceed only with verified credit coverage. Do not upgrade or switch organization defaults implicitly.
@@ -64,6 +66,37 @@ Open [the private tunnel](http://127.0.0.1:8737/) in a fresh browser. Select **P
 Stop the tunnel with Ctrl-C. Run `fly sprites stop --cold -o "$ORG" "$S"` and reconnect the tunnel. Allow a few seconds for the HTTP listener to start. Verify that the same browser recovers its review and another browser starts empty. Select **Try shape only** and check that the next comparison uses the new reference. Repeat from a fresh browser with the tree.
 
 The live app needs two logical queries for a first comparison and one for a later color challenger. A shape-only fit needs none. Check the connector match, allowed query path, namespace, index readiness and quota when searches fail. The service log shows gateway stage and duration. See [verification](verification.md) for latency and recovery limits.
+
+## Review v2 without replacing v1
+
+The December 30 review uses the [tested revision](https://github.com/mlemes/knitpick/tree/6aa45d6a96390b93d6ed71f7400533a22e048e5d) in a separate directory. It runs the default sequential policy. No new Sprite, public endpoint, index, connector or dependency install is needed. To use this existing private worker, check the settings and start a tunnel from an authenticated terminal.
+
+```sh
+ORG=personal
+S=knitpick-lab
+fly sprites config -o "$ORG" "$S"
+fly sprites services status -o "$ORG" -s "$S" kp-rc-6aa45d6
+fly sprites proxy -o "$ORG" -s "$S" 8737:8081
+```
+
+Confirm `url-auth: sprite`. Visit [the v2 preview](http://127.0.0.1:8737/) in a fresh private browser window. Close other private windows first. V1 and v2 share the cookie name, and browser cookies ignore port numbers. Keep a separate profile for v1. If the tunnel is still waking, reload the page once it connects. Stop the local proxy with Ctrl-C. A cold stop affects both processes.
+
+The following registration documents how to recreate the worker if removed. Run it only if its name and port are free, after checking the source and lock hashes on the Sprite. The source directory and database belong to this review. The worker listens only on loopback. V1 keeps the `http` registration on 8080.
+
+```sh
+fly sprites services register -o "$ORG" -s "$S" kp-rc-6aa45d6 --restart always --cwd /home/sprite/knitpick-rc-6aa45d6 -- /home/sprite/knitpick-env/bin/python -B -m knitpick.server --host 127.0.0.1 --port 8081 --db /home/sprite/knitpick-data/rc-6aa45d6.sqlite3
+```
+
+For an approved switch, first follow the backup steps under [restore](#restore-the-previous-private-service). Check the candidate and dependency hashes against the reviewed checkout. Stop the review worker before switching the main service so the same code runs once. Use a new database for judging. For this installation, verify that the path below is unused. Keep the URL private until the same checks pass on port 8080.
+
+```sh
+fly sprites services stop -o "$ORG" -s "$S" kp-rc-6aa45d6
+fly sprites services register -o "$ORG" -s "$S" http --port 8080 --restart always --cwd /home/sprite/knitpick-rc-6aa45d6 -- /home/sprite/knitpick-env/bin/python -B -m knitpick.server --host 0.0.0.0 --port 8080 --db /home/sprite/knitpick-data/release-v2.sqlite3
+fly sprites services status -o "$ORG" -s "$S" http
+fly sprites proxy -o "$ORG" -s "$S" 8737:8080
+```
+
+Follow [the checks above](#start-check-and-recover). On a failed switch, close public access if open, restore the original registration and verify v1 independently. A rollback needs the matching v1 README and film if the submission itself changes.
 
 ## Restore the previous private service
 

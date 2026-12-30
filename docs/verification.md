@@ -1,6 +1,6 @@
 # How to check Knitpick
 
-**V2 remains private and on hold.** The [parallel read test](hedges.md) reached 9/10 on the private tunnel. No backup won a live search. The [three-attempt experiment](retries.md) passed 8/10 with no live retry recoveries. The earlier [matched test](timing.md) reached 6/10 first-click verdicts with ten seconds and 7/10 with sixteen seconds. The earlier [December 29 sample](#cold-start-sample) reached 8/10. The [independent digit study](digit-check.md) checks the local comparison command. There is no anonymous end-to-end HTTPS result or independent first-time viewer study yet.
+**V2 passed its [private release check](release-check.md).** All ten first clicks worked with sequential reads. We still need a signed-out HTTPS test and a study with first-time viewers. This is a small sample. The earlier [sequential test](retries.md) passed 8/10 and the [parallel test](hedges.md) passed 9/10. The [matched test](timing.md) reached 6/10 with ten seconds and 7/10 with sixteen seconds. The [December 29 sample](#cold-start-sample) reached 8/10. The [independent digit study](digit-check.md) checks the local comparison command.
 
 ## Reproduce locally
 

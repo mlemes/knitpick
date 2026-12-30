@@ -45,6 +45,10 @@ Each preset is an input to the experiment. After a model is saved, it stays the 
 - A receipt is at most 64 KiB. Replay checks the generator seed, policy, IDs, shapes, predictions, scores and decision. The fingerprint catches inconsistent edits. It is reproducible, so it cannot prove who generated the file or that Pinecone served those IDs. The timestamp is metadata. A signed-out test of the public service remains a separate release check.
 - The v1 preview, one-repair endpoint and [receipt](example.json) stay compatible. The v1 receipt cache keeps up to 12 per session and 2,000 overall. Evicting one never removes a saved v2 decision. The deployment keeps the original v1 directory and database separate for [rollback](deploy.md).
 
+### Private release configuration
+
+The [December 30 candidate](release-check.md) runs on the same Sprite as v1, bound to 127.0.0.1 on port 8081 with its own database. The v1 service owns port 8080. Both share the same read-only connector and locked dependencies. The review worker uses the sequential policy. A cold stop affects both services. Follow the [preview and rollback instructions](deploy.md#review-v2-without-replacing-v1) before switching.
+
 ### Private hedging experiment
 
 The [opt-in test](hedge-protocol.md) uses the server flag `--hedge` on a separate loopback worker. Only the live v2 path changes. The engine still asks for the reference repair first and the challenger second. For each search, the gateway discovers the connector once and sends the same read up to three times. A backup can start 500 ms after discovery and another at 1,500 ms. Each gets at most three seconds within the shared deadline. These reads replace the sequential retry loop for that search.

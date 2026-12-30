@@ -4,7 +4,7 @@
 
 [Private v1 Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the v2 demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-**The private Sprite still runs v1.** In a [private v2 test](docs/hedges.md), 9 of 10 cold visits got the right verdict on the first click. All nine used the original connections. I’ve left parallel reads off by default. Watch the video or run it offline below. The sweater demo uses synthetic data.
+**Private v2 preview.** [Try v2 through the Fly tunnel](docs/deploy.md#review-v2-without-replacing-v1) or run the offline sample below. All [ten private cold starts](docs/release-check.md) showed the correct verdict on the first click. The regular Sprite link still serves v1. Public access is pending.
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
@@ -54,4 +54,4 @@ I changed a digit reader from one nearest neighbor to a vote among five. It got 
 
 The connector’s returned IDs determine the training set. On a separate 96-case audit, random examples with the same motif and yarn filters tied the nearest matches at 72. Shape alone scored 96. A [second, offline study](docs/ranking-protocol.md) also failed to establish a useful ranking advantage. These tiny synthetic tasks demonstrate how to catch a regression. They tell us little about accuracy on real clothing or support tickets.
 
-[Why I built it](docs/decisions.md) · [Mobile view](docs/mobile.png) · [Captions](docs/knitpick.srt) · [Offline study results](docs/ranking-results.json)
+[Submission guide](docs/submission.md) · [Why I built it](docs/decisions.md) · [Mobile view](docs/mobile.png) · [Captions](docs/knitpick.srt) · [Offline study results](docs/ranking-results.json)
