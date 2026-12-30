@@ -12,6 +12,8 @@ from contextvars import ContextVar
 from functools import lru_cache
 from http.client import HTTPConnection as _HTTPConnection
 from http.client import HTTPException
+from queue import Empty, SimpleQueue
+from threading import BoundedSemaphore, Thread
 
 INDEX = "knitpick-v1"
 NAMESPACE = "repairs"
@@ -22,10 +24,15 @@ ADMIN_TIMEOUT = 20
 UNAVAILABLE = "Pinecone is temporarily unavailable. Try again."
 LOG = logging.getLogger("uvicorn.error")
 _query_deadline: ContextVar[float | None] = ContextVar("query_deadline", default=None)
+_hedge_permits = BoundedSemaphore(12)
 
 
 class ConnectorError(RuntimeError):
     """A safe failure to show without the provider's response body."""
+
+
+class _UnexpectedResponse(ConnectorError):
+    """A successful HTTP response with an unusable body."""
 
 
 @contextmanager
@@ -145,7 +152,7 @@ def _attempt(target, body, timeout, deadline, attempt):
             if isinstance(data, dict):
                 outcome = "ok"
                 return data
-        raise ConnectorError("Unexpected Pinecone response.")
+        raise _UnexpectedResponse("Unexpected Pinecone response.")
     except TimeoutError:
         outcome = "timeout"
     except (OSError, HTTPException, ValueError, RecursionError):
@@ -163,6 +170,23 @@ def _attempt(target, body, timeout, deadline, attempt):
         )
 
 
+def _discover(path, start):
+    discovery = "error"
+    try:
+        target = _prefix() + path
+        discovery = "ok"
+        return target
+    except TimeoutError:
+        discovery = "timeout"
+        raise
+    finally:
+        LOG.info(
+            "Pinecone gateway stage=discovery outcome=%s elapsed_ms=%d",
+            discovery,
+            round((time.monotonic() - start) * 1000),
+        )
+
+
 def request(path, payload=None):
     """Call a fixed internal host. Never follow redirects or log response bodies."""
     start = time.monotonic()
@@ -175,19 +199,7 @@ def request(path, payload=None):
     )
     if deadline <= start:
         raise TimeoutError
-    discovery = "error"
-    try:
-        target = _prefix() + path
-        discovery = "ok"
-    except TimeoutError:
-        discovery = "timeout"
-        raise
-    finally:
-        LOG.info(
-            "Pinecone gateway stage=discovery outcome=%s elapsed_ms=%d",
-            discovery,
-            round((time.monotonic() - start) * 1000),
-        )
+    target = _discover(path, start)
     body = None if payload is None else json.dumps(payload, allow_nan=False)
     # Context-scoped queries use short bounded retries. Keep the standalone
     # query policy for v1 and never retry administrative writes.
@@ -220,17 +232,22 @@ def request(path, payload=None):
 
 def query(vector, filters, k):
     """Only the agent creates the query. The browser cannot choose the index or filters."""
-    result = request(
-        QUERY,
-        {
-            "namespace": NAMESPACE,
-            "vector": vector,
-            "topK": k,
-            "filter": {key: {"$eq": value} for key, value in filters.items()},
-            "includeMetadata": False,
-            "includeValues": False,
-        },
-    )
+    result = request(QUERY, _query_payload(vector, filters, k))
+    return _parse_matches(result, k)
+
+
+def _query_payload(vector, filters, k):
+    return {
+        "namespace": NAMESPACE,
+        "vector": vector,
+        "topK": k,
+        "filter": {key: {"$eq": value} for key, value in filters.items()},
+        "includeMetadata": False,
+        "includeValues": False,
+    }
+
+
+def _parse_matches(result, k):
     matches = result.get("matches")
     if (
         isinstance(matches, list)
@@ -241,3 +258,95 @@ def query(vector, filters, k):
         if len(set(ids)) == k:
             return ids
     raise ConnectorError("Pinecone returned an incomplete match set. Check the index.")
+
+
+def hedged_query(vector, filters, k, *, deadline, validate, search):
+    """Race three bounded physical attempts, returning the first locally valid result."""
+    started = time.monotonic()
+    if deadline <= started:
+        raise TimeoutError
+    body = json.dumps(_query_payload(vector, filters, k), allow_nan=False)
+    with query_deadline(deadline):
+        target = _discover(QUERY, time.monotonic())
+    discovered = time.monotonic()
+    launches = (discovered, discovered + 0.5, discovered + 1.5)
+    completed: SimpleQueue[tuple[int, str, list[str] | None]] = SimpleQueue()
+    permits = _hedge_permits
+    pending = 0
+    next_launch = 0
+
+    def log(attempt, event):
+        LOG.info(
+            "hedge search=%d attempt=%d event=%s elapsed_ms=%d",
+            search,
+            attempt,
+            event,
+            round((time.monotonic() - started) * 1000),
+        )
+
+    def physical(attempt):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return "expired", None
+        try:
+            result = _attempt(target, body, min(3, remaining), deadline, attempt)
+        except _UnexpectedResponse:
+            return "invalid", None
+        except ConnectorError:
+            return "refused", None
+        except (OSError, HTTPException, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+            return "retryable", None
+        if result is None:
+            return "retryable", None
+        try:
+            ids = _parse_matches(result, k)
+        except ConnectorError:
+            return "invalid", None
+        try:
+            return ("valid", ids) if validate(ids, filters) else ("invalid", None)
+        except (ConnectorError, ValueError):
+            return "retryable", None
+
+    def run(attempt):
+        event = "retryable"
+        ids: list[str] | None = None
+        try:
+            log(attempt, "start")
+            event, ids = physical(attempt)
+            if time.monotonic() >= deadline:
+                event, ids = "expired", None
+            log(attempt, event)
+        finally:
+            permits.release()
+            completed.put((attempt, event, ids))
+
+    while pending or next_launch < len(launches):
+        now = time.monotonic()
+        if now >= deadline:
+            raise TimeoutError
+        wake = min(deadline, launches[next_launch]) if next_launch < len(launches) else deadline
+        try:
+            # A zero timeout still consumes a ready result before a scheduled launch.
+            attempt, event, ids = completed.get(timeout=max(0, wake - now))
+        except Empty:
+            if next_launch == len(launches) or time.monotonic() >= deadline:
+                raise TimeoutError from None
+            attempt = next_launch + 1
+            next_launch += 1
+            if permits.acquire(blocking=False):
+                try:
+                    Thread(target=run, args=(attempt,), name="pinecone-hedge").start()
+                except (RuntimeError, OSError):
+                    permits.release()
+                else:
+                    pending += 1
+        else:
+            pending -= 1
+            if event == "refused":
+                break
+            if event == "valid":
+                _remaining(deadline)
+                log(attempt, "winner")
+                return ids
+    _remaining(deadline)
+    raise ConnectorError(UNAVAILABLE)

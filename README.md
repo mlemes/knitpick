@@ -4,7 +4,7 @@
 
 [Private v1 Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the v2 demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-**The private Sprite still runs v1.** The [three-attempt v2 experiment](docs/retries.md) passed 8 of 10 cold starts. Neither failed search recovered on retry. I’m keeping v2 on hold until it reaches 9/10. Watch the video or run it offline below. The sweater demo uses synthetic data.
+**The private Sprite still runs v1.** In a [private v2 test](docs/hedges.md), 9 of 10 cold visits got the right verdict on the first click. All nine used the original connections. I’ve left parallel reads off by default. Watch the video or run it offline below. The sweater demo uses synthetic data.
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
