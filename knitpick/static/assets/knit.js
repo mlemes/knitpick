@@ -1,3 +1,5 @@
+import { brokenOutline, cuffGaps, rightSleeve } from '../cuff.js';
+
 // The palette and trim surround the *same* 24 × 24 occupancy map used by the model.
 const palettes = {
   red: ['#ac1247', '#ec254e', '#ff4766', '#7a1d41', '#ffcb60'],
@@ -22,7 +24,7 @@ function tile(x, y) {
   return k < 9 && j < 9 && snow[j][k] === '1';
 }
 
-export function draw(canvas, frame) {
+export function draw(canvas, frame, lost = 0) {
   const c = canvas.getContext('2d');
   const [shade, base, high, rib, gold] = palettes[frame.yarn];
   const band = frame.trim === 'light' ? cream : rib;
@@ -70,14 +72,17 @@ export function draw(canvas, frame) {
         stitch(x + (i + 0.5) * dx, y + (j + 0.5) * dy, dx, dy, tint(i, j));
       }
   }
-  function cuff(x, y, w, h) {
+  function cuff(x, y, w, h, gaps = []) {
     c.beginPath();
-    c.roundRect(x, y, w, h, 7);
+    if (gaps.length) brokenOutline(c, gaps);
+    else c.roundRect(x, y, w, h, 7);
     c.fillStyle = rib;
     c.fill();
     c.lineWidth = 3;
     c.strokeStyle = ink;
     c.stroke();
+    c.save();
+    c.clip();
     for (let i = 5; i < w - 2; i += 6) {
       line('M' + (x + i) + ' ' + (y + 3) + 'v' + (h - 6), base, 3.5);
       line('M' + (x + i - 1) + ' ' + (y + 4) + 'v' + (h - 9), high, 1);
@@ -86,6 +91,7 @@ export function draw(canvas, frame) {
     c.fillRect(x + 2, y + 6, w - 4, 4);
     c.fillStyle = gold;
     c.fillRect(x + 2, y + 13, w - 4, 2);
+    c.restore();
   }
   // Each sleeve has its own direction of knitting. Cuffs and body cast small seams.
   for (const side of [-1, 1]) {
@@ -93,8 +99,7 @@ export function draw(canvas, frame) {
     c.translate(320, 0);
     c.scale(side, 1);
     c.translate(-320, 0);
-    c.translate(468, 94);
-    c.rotate(-0.365);
+    rightSleeve(c);
     const sleeve =
       'M-73 2 Q-2-34 39 35 Q57 70 52 118 L47 300 Q48 317 37 319 L-37 319 Q-51 317-51 300 L-65 125Z';
     const p = fill(sleeve, shade, ink, 4);
@@ -114,7 +119,7 @@ export function draw(canvas, frame) {
     c.fillStyle = shading;
     c.fillRect(-68, -10, 125, 350);
     c.restore();
-    cuff(-44, 311, 87, 40);
+    cuff(-44, 311, 87, 40, side === 1 ? cuffGaps(lost) : []);
     c.restore();
   }
   const torso =

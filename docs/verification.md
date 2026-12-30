@@ -1,42 +1,66 @@
-# Verification and limits
+# How to check Knitpick
 
-December 29, 2026. These are observations from the private review deployment and a development machine. Public release and the first anonymous HTTPS run remain pending.
+Private candidate tested December 29, 2026, Brasília time. **Eight of ten private cold starts reached a verdict on the first click.** Two returned 503. This falls short of the nine-of-ten goal. There is no anonymous HTTPS result or independent first-time viewer study yet.
 
-## Clean checkout smoke test
+## Reproduce locally
 
-From a fresh clone, these commands install the locked dependencies and start disposable local servers on loopback. The tests do not need provider credentials. Run in a writable environment with uv, Python 3.11–3.14 and Node for the optional JavaScript syntax checks.
+Use a fresh checkout, uv and Python 3.12. I used a separate Playwright install with Chrome for browser checks. The first sync needs the packages in the lock file or network access. The app and tests need no credentials.
 
 ```sh
-uv sync --frozen
-uv run --frozen python -m unittest discover -s tests -v
+uv sync --frozen --python 3.12
 uv run --frozen ruff check knitpick tests tools
 uv run --frozen ruff format --check knitpick tests tools
 uv run --frozen mypy knitpick tools
 node --check knitpick/static/app.js
+node --check knitpick/static/cuff.js
 node --check knitpick/static/assets/knit.js
-uv run --frozen python -m knitpick.verify docs/example.json --model retrained
-uv run --frozen python -m knitpick.verify docs/example.json --model shape-only
-uv run --frozen python -m knitpick.audit
+uv run --frozen python -m unittest discover -s tests -v
+uv run --frozen python -m knitpick.verify docs/review.json
+uv run --frozen python -m knitpick.verify docs/recovery.json
+uv run --frozen python -m knitpick.audit > audit-replay.json
+cmp docs/audit.json audit-replay.json
+uv run --frozen python -m tools.ranking_study > ranking-replay.json
+cmp docs/ranking-results.json ranking-replay.json
 ```
 
-Compare the last command with [the frozen audit](audit.json). During a browser experiment, only the explicitly selected offline mode performs local similarity search. The sanitized [example receipt](example.json) comes from a real Sprite browser download with the opaque run ID removed. Its 24-bit rows encode the central figure. Replay validates the saved IDs and recomputes the decision. It checks the nearest IDs separately for live runs. Timing and identity are excluded.
+The two verification commands should confirm **block** and **promote**. Replay checks the internal evidence. Only a fresh live request tests the connector.
 
-Run `uv run --frozen python -m knitpick.verify docs/example.json --model baseline` separately. It should exit with 1 because it calls the green reindeer a tree. Both models in the commands above should exit with 0. All three compute predictions from the saved patterns. [Compare the scores](../README.md).
+Start `uv run --frozen python -m knitpick.server --offline --port 8722` and run `uv run --frozen --with playwright python tools/browser_smoke.py` in a second terminal with Chrome installed. Use the [README commands](../README.md#use-it-on-the-next-release) for the local comparisons.
 
-The 35 tests include HTTP startup, agreement between preview and experiment on all four presets, persisted receipts, isolation, retention, rate limiting across fresh cookies and source changes, concurrent visits, HTTPS origin, duplicate JSON fields, invalid inputs, actual missing connector with no fallback, query timeout recovery, malformed provider results, split isolation, separate fits, rejection, baseline errors, local model checks, incompatible verifier options and tampering. The rate-limit test sends 120 requests within a 60-second window. It uses the preset that stops before retrieval or retraining. A heavily loaded test machine may miss the window.
+## Local results
 
-For the browser checks, start the offline service with `uv run --frozen python -m knitpick.server --offline --port 8722`. In another terminal run `uv run --with playwright python tools/browser_smoke.py` with Chrome installed. Chrome checks the initial button position at 1440 × 810, 320 × 568, 375 × 667 and 390 × 844. It selects each prediction and checks the displayed scores against the run. It also tests delayed previews, proxy errors, an interrupted POST, retry, reopening a run, expired receipts and keyboard focus.
+- 68 tests passed. The suite covers invalid and duplicate fields, stale updates, concurrent saves, cookies, legacy receipts, expiry, full storage, invalid matches, a stalled worker, second-query failure, the shared deadline, bad exports and altered receipts. A focused rate-limit test fixes the subprocess clock and skips writes because real disk contention can exceed its one-minute window. Other HTTP and storage tests use real SQLite.
+- Chrome passed at 1440 × 850, 320 × 568, 375 × 667 and 390 × 844. The three smaller viewports use reduced motion. The 320-wide view left 49 pixels under the first button. The tests include a lost response after a real offline commit. Recovery showed revision 1 without creating revision 2. Clearing the cookie reopened an empty suite.
+- The blocked export lost `sample-0-1` and gained `sample-1-1`. The shape-only export gained the latter without losing any case. The independent six-case ticket example flagged `bill-invoice` and exited 1. Correcting the training labels recovered it and exited 0.
+- The [audit](audit.json) and [offline ranking study](ranking-results.json) reproduced byte for byte. The ranking [protocol](ranking-protocol.md) was frozen before scoring. Its original SHA-256 was `d4e83cbeaacb2846be46f480d46e87ea67d4c5fdf1d81c5d06f73b281b86cb38`. Append one blank line at EOF to reproduce that hash. The original pool yielded 40/40 regressions per motif. In the expanded data 10 of 16 reindeer blocks and 16 of 16 tree blocks qualified. There were 779 regressions among 806 eligible probes. Nearest lost to filtered random on reindeer by 1.29 percentage points and won on trees by 2.93. Its overall gain of 1.31 points missed the 10-point threshold. Against farthest and diverse selection the gains were both 6.25 points. The expansion stopped offline.
 
-## Live checks
+## Private live checks
 
-- The Sprite listed an empty Pinecone project through the native gateway. The owner-only import created 192 synthetic vectors. After restricting the endpoint, listing indexes returned HTTP 403. A real query returned eight IDs. The agent retrained successfully for both motifs.
-- The first reindeer run through the Fly CLI tunnel spent 200 ms in the service. A saved receipt was identical byte for byte after a forced cold stop. The tunnel needed two connection retries while the service started, with recovery in 8.89 seconds. A request without its cookie returned 404.
-- In earlier tests the first repair after a cold start sometimes failed with HTTP 503. I saw failures after 8.93 and 13.96 seconds, even after extending the second query timeout. One probe connected quickly and then timed out waiting for headers. The cause is still unknown.
-- The current version gives the experiment a ten-second compute budget. A slow lookup keeps a worker slot until it exits and cannot save a late result. The browser shows the measured prediction flip while it waits. An outage still prevents retraining.
-- After a forced cold stop, the private tunnel took 15.58 seconds to serve a page, including two connection retries. With the tunnel open, Chrome at 1440 × 850 took another 2.40 seconds to enable the button and 2.65 seconds from click to result. The service spent 298 ms on the repair. After another cold stop the tunnel recovered in 8.47 seconds. The saved receipt matched, a new browser got 404 and another repair succeeded.
-- In a separate browser recovery check, blocking the POST displayed a retry button with no result. Retrying reached the live service. Both repairs downloaded and replayed successfully. Both incorrect starting predictions skipped retrieval.
-- Signed-out visits to both the private Sprite and service URLs returned redirects to authentication. Playwright used a private Fly tunnel and a clean Chrome context. No browser sign-in was needed inside that tunnel.
-- With reduced motion enabled, the button fit on the first screen at 320 × 568, 375 × 667 and 390 × 844. From click to result took 0.41, 0.47 and 0.39 seconds respectively. Each figure comes from one run. On all four screens I checked the three predictions, eight distinct Pinecone IDs, horizontal overflow, recovery on reload and all three local models on the download. [Mobile preview](mobile.png).
-- The [video](knitpick.mp4) shows a live session on the private Sprite. At 36 seconds it switches to local checks on the file I just downloaded. I typeset the actual output for readability. The original model fails and the shape-only model passes. The browser then shows the tree repair and a case where Knitpick skips retraining. I added [captions](knitpick.srt) and an original Christmas instrumental generated with Sound.
+The Fly Sprite ran Python 3.14.8 with the locked environment, its own v2 SQLite file and the existing native Pinecone connector. The connector allows only the query path. No expansion data was imported. Both color repairs used eight distinct IDs each. See the [live evidence panel](proof.png), [download](review.json), [shape-only result](promote.png) and [recovery download](recovery.json).
 
-The 10-second understanding and 30-second payoff targets guided the interface. Only task timing was measured. No human judging result or memorability score is claimed. Gateway cold-start latency, browser performance and quotas can change.
+With the private tunnel ready, fresh Chrome contexts at the four sizes above showed a live block in 3.79, 2.17, 2.43 and 2.49 seconds from navigation respectively. Those four runs all replayed. After a forced cold stop the same cookie recovered the identical decision. A new context had none. The next shape-only fit reached 96/96 with zero fresh searches. A subsequent live repair scored 72/96 and was blocked. The server kept the stronger model. I checked a consistent v1 database backup by restoring it into memory and comparing the contents. I switched back to the original service and verified both repairs and receipt isolation.
+
+### Cold-start sample
+
+For each trial I stopped the Sprite with `fly sprites stop --cold`, started a private tunnel and navigated in a fresh Chrome context. Timing starts at the first navigation. The harness retried initial tunnel connections until the page loaded, then clicked once. Each page needed three or four navigation attempts while the listener woke. The two failed POSTs were left as failures. Phone sizes are emulations. The tunnel and the public URL take different routes.
+
+| Trial | Width | Page ready, seconds | First verdict, seconds |
+|---|---:|---:|---:|
+| 1 | 1440 | 7.45 | HTTP 503 |
+| 2 | 320 | 7.61 | HTTP 503 |
+| 3 | 1440 | 8.11 | 9.65 |
+| 4 | 375 | 7.15 | 8.10 |
+| 5 | 390 | 6.05 | 7.05 |
+| 6 | 1440 | 7.85 | 9.46 |
+| 7 | 320 | 6.56 | 7.15 |
+| 8 | 1440 | 6.51 | 8.13 |
+| 9 | 375 | 6.23 | 7.02 |
+| 10 | 390 | 6.70 | 7.48 |
+
+Discovery succeeded on both failures. The gateway timed out waiting for headers on both attempts within the same 10-second review budget. These logs cannot identify the upstream cause. A separate failed private request preserved revision 0. A manual retry after five seconds reached a live decision 15.38 seconds after the first request began. The v1 service also experienced this symptom. After a cosmetic error-badge correction, all four warm runs passed again in 2.23–3.48 seconds. The original service is back on the private URL while this candidate awaits review.
+
+## Film and remaining checks
+
+The [74.5-second demo](knitpick.mp4) records a successful live run through the private Fly tunnel. From about 41 to 61 seconds it displays formatted stdout and exit codes from local commands run on the actual downloads and synthetic tickets. Those commands and the shape-only fit do no fresh retrieval. The film returns to the same saved suite for the final challenge. It uses the original Christmas instrumental made with Sound and [English captions](knitpick.srt). FFmpeg decoded the file and Chrome played the local file to the end.
+
+The [release checklist](submission.md) covers the public link, independent viewers, partner checks and posting approvals. No public availability or prize outcome is implied.

@@ -33,7 +33,7 @@ Check that only the intended connector is authorized. Keep the URL private. Fly 
 Fly copies source files as root. The service user owns the virtual environment and SQLite data in sibling directories. Transfer only the listed source and static assets.
 
 ```sh
-ROOT=/home/sprite/knitpick
+ROOT=/home/sprite/knitpick-v2
 APP="$ROOT/knitpick"
 ENV=/home/sprite/knitpick-env
 fly sprites file push -p -o "$ORG" -s "$S" pyproject.toml uv.lock "$ROOT/"
@@ -55,13 +55,29 @@ The operator utility narrows the [endpoint policy](https://docs.fly.io/sprites/c
 ## Start, check and recover
 
 ```sh
-fly sprites services register -o "$ORG" -s "$S" http --port 8080 --restart always --cwd "$ROOT" -- "$ENV/bin/python" -B -m knitpick.server --host 0.0.0.0 --port 8080 --db /home/sprite/knitpick-data/runs.sqlite3
-fly sprites exec -o "$ORG" -s "$S" -- curl -fsS -H 'Content-Type: application/json' -d '{"sample":0}' http://127.0.0.1:8080/api/runs
+fly sprites services register -o "$ORG" -s "$S" http --port 8080 --restart always --cwd "$ROOT" -- "$ENV/bin/python" -B -m knitpick.server --host 0.0.0.0 --port 8080 --db /home/sprite/knitpick-data/reviews-v2.sqlite3
 fly sprites proxy -o "$ORG" -s "$S" 8737:8080
 ```
 
-Open [the private tunnel](http://127.0.0.1:8737/). Check the live badge, the prediction flip and the receipt's eight Pinecone IDs. Use a second browser with no cookie to verify receipt isolation. Stop the tunnel with Ctrl-C. For a persistence check use `fly sprites stop --cold -o "$ORG" "$S"`, reopen the tunnel and select **Last saved run** in the original browser. During cold startup the tunnel can precede the HTTP listener. Retry after a few seconds.
+Open [the private tunnel](http://127.0.0.1:8737/) in a fresh browser. Select **Pull the thread**. Check the live badge, the two sets of eight Pinecone IDs under **See the evidence**, the blocked decision and the download. A failed query should offer a retry without changing the saved revision. A 429 asks you to wait. Opening a saved suite also has a budget of 60 visits per source and 240 globally per minute. A full store protects saved reviews and may refuse new visits.
 
-- If a search fails, check the connector match, allowed path, namespace, index readiness and included quota. Retry from the UI after resolving it. A new visit can replay the last saved receipt without another search.
-- If an update fails, redeploy the previous reviewed revision with its lock file and restart the service. Preserve the SQLite directory. Before an incompatible storage change, take and verify a backup and plan a restore. No schema migration is required for v1.
-- For public release only after owner approval, switch the web URL to public with `fly sprites config update -o "$ORG" -s "$S" --url-auth public`. Confirm signed-out HTTPS and a real POST after cold wake. To close access, use the same command with `--url-auth sprite`. Recheck usage and quotas through judging. Stop the Sprite when idle and remove unused resources only with the owner's permission.
+Stop the tunnel with Ctrl-C. Run `fly sprites stop --cold -o "$ORG" "$S"` and reconnect the tunnel. Allow a few seconds for the HTTP listener to start. Verify that the same browser recovers its review and another browser starts empty. Select **Try shape only** and check that the next comparison uses the new reference. Repeat from a fresh browser with the tree.
+
+The live app needs two logical queries for a first comparison and one for a later color challenger. A shape-only fit needs none. Check the connector match, allowed query path, namespace, index readiness and quota when searches fail. The service log shows gateway stage and duration. See [verification](verification.md) for latency and recovery limits.
+
+## Restore the previous private service
+
+The fallback is [5e65eef](https://github.com/mlemes/knitpick/tree/5e65eef1281598ede3629a1caacb9a2c81ee342a). Before changing service registration, record the existing working directory, command, port, restart policy and lock hash. Use the SQLite backup API on the original database, restore into a separate copy and run `PRAGMA integrity_check`. Keep that copy private. The v2 service uses its own directory and database. It shares the verified dependency environment and the existing read-only search path. No data import or policy change is needed for this upgrade.
+
+For this installation, restore the old registration with the command below. It uses the original database. If the database itself is damaged, verify a separate restored database and point the old service at that file. Preserve the damaged original for diagnosis.
+
+```sh
+fly sprites services register -o "$ORG" -s "$S" http --port 8080 --restart always --cwd /home/sprite/knitpick -- /home/sprite/knitpick-env/bin/python -B -m knitpick.server --host 0.0.0.0 --port 8080 --db /home/sprite/knitpick-data/runs.sqlite3
+fly sprites services status -o "$ORG" -s "$S" http
+```
+
+Verify both original repairs, cookie isolation, persistence and connector access. Run the v2 registration again only after it passes private review. Confirm the URL still requires Sprite authentication.
+
+## Public release
+
+Only after owner approval, update repository visibility and switch the Sprite URL using `fly sprites config update -o "$ORG" -s "$S" --url-auth public`. Test signed-out HTTPS from cold wake through a real POST. To close the URL use `--url-auth sprite`. Monitor costs through judging and stop before exhausting approved allowances. See the [checklist](submission.md) for the separate permissions for posting and submission.

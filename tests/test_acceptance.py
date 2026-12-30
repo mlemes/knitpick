@@ -26,15 +26,30 @@ class KnitpickAcceptance(unittest.TestCase):
         cls.tmp.cleanup()
 
     @classmethod
-    def start_server(cls, offline=True):
+    def start_server(cls, offline=True, fixed_clock=False):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             cls.port = sock.getsockname()[1]
         cls.base = f"http://127.0.0.1:{cls.port}"
         cls.log = tempfile.TemporaryFile(mode="w+t")  # noqa: SIM115 - closed in stop_server
-        cls.proc = subprocess.Popen(
-            [
-                sys.executable,
+        if fixed_clock:
+            # Keep the limiter's clock stable only in this rate-limit subprocess.
+            command = [
+                "-c",
+                (
+                    "from types import SimpleNamespace; import sys, uvicorn; "
+                    "import knitpick.server as server; "
+                    "server.time = SimpleNamespace(monotonic=lambda: 1000.0); "
+                    "server.ReceiptStore.put = lambda *args, **kwargs: None; "
+                    "uvicorn.run(server.build_app(sys.argv[2], True), "
+                    "host='127.0.0.1', port=int(sys.argv[1]), access_log=False, "
+                    "limit_concurrency=64, timeout_keep_alive=5)"
+                ),
+                str(cls.port),
+                cls.db,
+            ]
+        else:
+            command = [
                 "-m",
                 "knitpick.server",
                 *(["--offline"] if offline else []),
@@ -44,7 +59,9 @@ class KnitpickAcceptance(unittest.TestCase):
                 str(cls.port),
                 "--db",
                 cls.db,
-            ],
+            ]
+        cls.proc = subprocess.Popen(
+            [sys.executable, *command],
             env=None if offline else {**os.environ, "PATH": cls.tmp.name},
             stdout=cls.log,
             stderr=subprocess.STDOUT,
@@ -316,7 +333,7 @@ class KnitpickAcceptance(unittest.TestCase):
                 return exc.code
 
         type(self).stop_server()
-        type(self).start_server()
+        type(self).start_server(fixed_clock=True)
         try:
             for _ in range(30):
                 self.assertEqual(start(), 200)

@@ -6,6 +6,8 @@ import re
 import socket
 import subprocess
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from http.client import HTTPConnection as _HTTPConnection
 from http.client import HTTPException
@@ -18,10 +20,21 @@ DISCOVERY_TIMEOUT = 3
 ADMIN_TIMEOUT = 20
 UNAVAILABLE = "Pinecone is temporarily unavailable. Try again."
 LOG = logging.getLogger("uvicorn.error")
+_query_deadline: ContextVar[float | None] = ContextVar("query_deadline", default=None)
 
 
 class ConnectorError(RuntimeError):
     """A safe failure to show without the provider's response body."""
+
+
+@contextmanager
+def query_deadline(deadline):
+    """Limit all queries in one worker without changing the three-argument query API."""
+    token = _query_deadline.set(deadline)
+    try:
+        yield
+    finally:
+        _query_deadline.reset(token)
 
 
 def _remaining(deadline):
@@ -74,9 +87,12 @@ class HTTPConnection(_HTTPConnection):
 @lru_cache(maxsize=1)
 def _prefix():
     try:
+        deadline = _query_deadline.get()
         output = subprocess.check_output(
             ["sprite-env", "connectors", "find", "pinecone"],
-            timeout=DISCOVERY_TIMEOUT,
+            timeout=DISCOVERY_TIMEOUT
+            if deadline is None
+            else min(DISCOVERY_TIMEOUT, _remaining(deadline)),
             stderr=subprocess.DEVNULL,
         )
         result = json.loads(output)
@@ -84,6 +100,8 @@ def _prefix():
         match = re.fullmatch(r"http://sprite\.internal(/v1/gateway/pinecone/[\w-]+)/?", url)
         if result["match"] == "connected" and match:
             return match[1]
+    except (TimeoutError, subprocess.TimeoutExpired):
+        raise TimeoutError from None
     except (KeyError, TypeError, ValueError, OSError, RecursionError, subprocess.SubprocessError):
         pass
     raise ConnectorError("Check the Pinecone connector and this Sprite's access policy.")
@@ -119,6 +137,8 @@ def _attempt(target, body, timeout, deadline, attempt):
         _remaining(client.deadline)
         stage = "decode"
         if len(raw) <= 131072:
+            # A truncated upstream body can appear as malformed JSON. The caller's
+            # bounded query retry also covers this failure.
             data = json.loads(raw)
             _remaining(client.deadline)
             if isinstance(data, dict):
@@ -146,11 +166,21 @@ def request(path, payload=None):
     """Call a fixed internal host. Never follow redirects or log response bodies."""
     start = time.monotonic()
     is_query = path == QUERY
-    deadline = start + (QUERY_BUDGET if is_query else DISCOVERY_TIMEOUT + ADMIN_TIMEOUT)
+    shared_deadline = _query_deadline.get() if is_query else None
+    deadline = (
+        shared_deadline
+        if shared_deadline is not None
+        else start + (QUERY_BUDGET if is_query else DISCOVERY_TIMEOUT + ADMIN_TIMEOUT)
+    )
+    if deadline <= start:
+        raise TimeoutError
     discovery = "error"
     try:
         target = _prefix() + path
         discovery = "ok"
+    except TimeoutError:
+        discovery = "timeout"
+        raise
     finally:
         LOG.info(
             "Pinecone gateway stage=discovery outcome=%s elapsed_ms=%d",
@@ -166,6 +196,8 @@ def request(path, payload=None):
             break
         result = _attempt(target, body, min(timeout, remaining), deadline, attempt)
         if result is not None:
+            if shared_deadline is not None:
+                _remaining(shared_deadline)
             return result
         if attempt < len(timeouts):
             if deadline - time.monotonic() <= 0.25:
