@@ -169,7 +169,7 @@ async def review_fields(request, length):
     return sample, revision, action
 
 
-def build_app(db_path, offline=False):
+def build_app(db_path, offline=False, *, hedge=False):
     app = FastAPI(openapi_url=None)
     store = ReceiptStore(db_path)
     suites = suite.SuiteStore(db_path)
@@ -374,7 +374,17 @@ def build_app(db_path, offline=False):
                 if logical_queries >= 2:
                     raise gateway.ConnectorError("Review query limit exceeded")
                 logical_queries += 1
-                ids = gateway.query(vector, filters, k)
+                if hedge and not offline:
+                    ids = gateway.hedged_query(
+                        vector,
+                        filters,
+                        k,
+                        deadline=query_limit,
+                        validate=engine.valid_matches,
+                        search=logical_queries,
+                    )
+                else:
+                    ids = gateway.query(vector, filters, k)
                 suite.check_deadline(query_limit)
                 return ids
 
@@ -547,10 +557,11 @@ if __name__ == "__main__":
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--hedge", action="store_true")
     parser.add_argument("--db", default="knitpick.sqlite3")
     args = parser.parse_args()
     uvicorn.run(
-        build_app(args.db, args.offline),
+        build_app(args.db, args.offline, hedge=args.hedge),
         host=args.host,
         port=args.port,
         access_log=False,
