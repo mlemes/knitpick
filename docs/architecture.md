@@ -47,7 +47,7 @@ Each preset is an input to the experiment. After a model is saved, it stays the 
 
 ### Private timing check
 
-The [deadline experiment](timing.md) ran this same server in a temporary loopback process with a separate SQLite file. The launcher set `gateway.QUERY_BUDGET` before server startup. The browser cannot choose a deadline. Both settings queried the same live Pinecone index through the native connector. The ten-second default stays in the code. The private endpoint still serves v1.
+The earlier [deadline experiment](timing.md) ran the two-attempt version of this server in a temporary loopback process with a separate SQLite file. The launcher set `gateway.QUERY_BUDGET` before server startup. The browser cannot choose a deadline. Both settings queried the same live Pinecone index through the native connector. The ten-second default stays in the code. The [three-attempt test](retries.md) used the default deadline in a separate process and missed the release target. The private endpoint still serves v1.
 
 ## Local comparisons
 

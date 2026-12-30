@@ -4,7 +4,7 @@
 
 [Private v1 Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the v2 demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-**The private Sprite still runs v1.** In [20 cold starts](docs/timing.md), v2 reached a decision on the first click 6/10 times with a ten-second deadline and 7/10 with sixteen seconds. Both missed my 9/10 target. Use the video or run v2 offline below. The sweater demo uses synthetic data.
+**The private Sprite still runs v1.** The [three-attempt v2 experiment](docs/retries.md) passed 8 of 10 cold starts. Neither failed search recovered on retry. I’m keeping v2 on hold until it reaches 9/10. Watch the video or run it offline below. The sweater demo uses synthetic data.
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 

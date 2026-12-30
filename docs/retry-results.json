@@ -1,0 +1,777 @@
+{
+  "revision": "d1baa01a4ceca35f44c10eda10e0968dec9cc29d",
+  "access": "private Fly CLI tunnel",
+  "protocol_sha256": "20cde559a68bfc71cc16bd064d60d0e774594aa191b92d8d970ff630fdce5d51",
+  "summary": {
+    "trials": 10,
+    "passes": 8,
+    "failed": 2,
+    "navigation_errors": 30,
+    "ready_median_s": 8.541,
+    "verdict_median_s": 9.108,
+    "click_to_verdict_median_s": 0.605,
+    "alert_median_s": 17.835,
+    "slowest_pass_s": 11.091,
+    "searches": 18,
+    "attempts": 22,
+    "successful_searches_by_attempt": [
+      16,
+      0,
+      0
+    ],
+    "first_search_first_attempt": 8,
+    "late_changes": 0
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "budget": 10,
+      "width": 1440,
+      "height": 850,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 9.633,
+      "ready": 9.654,
+      "status": 200,
+      "response": 10.312,
+      "visible": 11.091,
+      "click_to_verdict": 1.434,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 76,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 234
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 108
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "budget": 10,
+      "width": 320,
+      "height": 568,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 7.857,
+      "ready": 8.099,
+      "status": 200,
+      "response": 8.654,
+      "visible": 8.739,
+      "click_to_verdict": 0.638,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 77,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 147
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 75
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 3,
+      "budget": 10,
+      "width": 1440,
+      "height": 850,
+      "idle": 90,
+      "nav_errors": 3,
+      "success": true,
+      "page": 9.46,
+      "ready": 9.774,
+      "status": 200,
+      "response": 10.277,
+      "visible": 11.074,
+      "click_to_verdict": 1.298,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 90,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 165
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 31
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 4,
+      "budget": 10,
+      "width": 375,
+      "height": 667,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 8.063,
+      "ready": 8.381,
+      "status": 200,
+      "response": 8.861,
+      "visible": 8.942,
+      "click_to_verdict": 0.559,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 88,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 115
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 34
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 5,
+      "budget": 10,
+      "width": 1440,
+      "height": 850,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 9.024,
+      "ready": 9.354,
+      "status": 200,
+      "response": 9.858,
+      "visible": 10.646,
+      "click_to_verdict": 1.29,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 105,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 77
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 72
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 6,
+      "budget": 10,
+      "width": 390,
+      "height": 844,
+      "idle": 90,
+      "nav_errors": 3,
+      "success": true,
+      "page": 6.637,
+      "ready": 6.957,
+      "status": 200,
+      "response": 7.433,
+      "visible": 7.514,
+      "click_to_verdict": 0.555,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 76,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 95
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 70
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 7,
+      "budget": 10,
+      "width": 1440,
+      "height": 850,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": false,
+      "page": 8.902,
+      "ready": 9.207,
+      "status": 503,
+      "response": 18.7,
+      "alert": 18.761,
+      "revision": 0,
+      "receipt_match": true,
+      "after": 0,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 80,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3004
+            },
+            {
+              "attempt": 2,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3004
+            },
+            {
+              "attempt": 3,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3003
+            }
+          ]
+        }
+      ],
+      "error_kind": "ConnectorError",
+      "server_ms": 9318,
+      "decision": null
+    },
+    {
+      "trial": 8,
+      "budget": 10,
+      "width": 320,
+      "height": 568,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 6.547,
+      "ready": 6.865,
+      "status": 200,
+      "response": 7.271,
+      "visible": 7.365,
+      "click_to_verdict": 0.498,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 79,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 40
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 72
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    },
+    {
+      "trial": 9,
+      "budget": 10,
+      "width": 1440,
+      "height": 850,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": false,
+      "page": 7.009,
+      "ready": 7.321,
+      "status": 503,
+      "response": 16.849,
+      "alert": 16.909,
+      "revision": 0,
+      "receipt_match": true,
+      "after": 0,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 81,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3004
+            },
+            {
+              "attempt": 2,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3001
+            },
+            {
+              "attempt": 3,
+              "stage": "headers",
+              "outcome": "timeout",
+              "elapsed_ms": 3004
+            }
+          ]
+        }
+      ],
+      "error_kind": "ConnectorError",
+      "server_ms": 9356,
+      "decision": null
+    },
+    {
+      "trial": 10,
+      "budget": 10,
+      "width": 375,
+      "height": 667,
+      "idle": 5,
+      "nav_errors": 3,
+      "success": true,
+      "page": 8.679,
+      "ready": 8.701,
+      "status": 200,
+      "response": 9.193,
+      "visible": 9.274,
+      "click_to_verdict": 0.572,
+      "revision": 1,
+      "receipt_match": true,
+      "after": 1,
+      "unchanged": true,
+      "isolated": true,
+      "posts": 1,
+      "browser_errors": [],
+      "safe": true,
+      "searches": [
+        {
+          "discovery": "ok",
+          "discovery_ms": 92,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 131
+            }
+          ]
+        },
+        {
+          "discovery": "ok",
+          "discovery_ms": 0,
+          "attempts": [
+            {
+              "attempt": 1,
+              "stage": "decode",
+              "outcome": "ok",
+              "elapsed_ms": 32
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "mode": "live",
+        "verdict": "block",
+        "lost": 1,
+        "validation": {
+          "before": 72,
+          "after": 72,
+          "total": 96,
+          "gained": 24,
+          "lost": 24
+        },
+        "reference_ids": [
+          "pool-0-033-1",
+          "pool-0-023-1",
+          "pool-0-003-1",
+          "pool-0-041-1",
+          "pool-0-077-1",
+          "pool-0-067-1",
+          "pool-0-061-1",
+          "pool-0-047-1"
+        ],
+        "challenger_ids": [
+          "pool-1-027-0",
+          "pool-1-057-0",
+          "pool-1-039-0",
+          "pool-1-009-0",
+          "pool-1-073-0",
+          "pool-1-031-0",
+          "pool-1-087-0",
+          "pool-1-071-0"
+        ]
+      }
+    }
+  ]
+}
