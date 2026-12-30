@@ -4,7 +4,7 @@
 
 [Try the Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the demo](docs/knitpick.mp4) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-The private Sprite is running the earlier build. This candidate passed 8 of 10 cold starts. Use the video or run it offline below. All examples are synthetic.
+The private Sprite is running the earlier build. The first private timing check passed 8 of 10 cold starts. Use the video or run it offline below. The sweater demo uses synthetic data.
 
 ![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
@@ -45,6 +45,10 @@ python3 -m knitpick.verify tickets/manifest.jsonl --compare tickets/new.jsonl ti
 ```
 
 Use fresh output directories. Expect exit codes 1 and 0 for the ticket comparisons. Exit 2 means the input was invalid.
+
+## A test with real handwriting
+
+I changed a digit reader from one nearest neighbor to a vote among five. It got only two fewer answers right across 1,797 handwritten digits. Knitpick showed me the **17 new mistakes** behind that small difference, along with 15 fixes. [See the digits and reproduce the comparison](docs/digit-check.md).
 
 ## What the demo proves
 

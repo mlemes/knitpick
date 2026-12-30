@@ -18,6 +18,8 @@ flowchart TD
   R -->|"save if revision still matches"| S
   A -->|"decision and receipt"| B
   B -->|"optional JSON download"| C["Local replay and comparison"]
+  D["UCI digits · public train and test split"] -->|"offline only"| K["Local 1-NN and 5-NN"]
+  K -->|"three paired JSON Lines files"| C
   U["User prediction files"] -->|"JSON Lines, local only"| C
 ```
 
@@ -63,5 +65,7 @@ Supply two distinct IDs with the same expected label per pair. Repeat each ID on
 - The [offline ranking study](ranking-protocol.md) tests discovery of failures with fixed models. All 80 eligible original probes regressed. The expansion used 1,024 new families, of which 26 of 32 blocks qualified. Nearest selection found 98.08% regressions versus 96.77% for filtered random. The adjusted lower bound on the difference was −0.51 percentage points. See the [full report](ranking-results.json). No expansion went into Pinecone.
 
 **Ticket routing.** [Local multinomial naive Bayes](../tools/personal_check.py) uses the Python standard library, word counts and add-one smoothing. It predicts billing, access or bug. The three versions use the original batch, a refresh with mislabeled billing phrases and a corrected refresh. On six disjoint held-out utterances they score 6, 5 and 6. The invoice case regresses then recovers. This small constructed example illustrates the release check.
+
+**Handwritten digits.** The independent [local evaluation](digit-check.md) uses [two NumPy nearest-neighbor classifiers](../tools/digit_check.py) labeled `1nn` and `5nn`. Both use NumPy 2.3.5 and the same 3,823 public UCI training images. Each takes 64 raw counts, computes squared Euclidean distances and predicts a digit. The first training row wins a distance tie. The smaller digit wins a tie in the five-neighbor vote. On 1,797 test images from different writers, they got 1,761 and 1,759 right respectively. The local comparison uses 1,792 cases that formed same-label pairs and flagged 17 regressions. The full result includes the five unpaired examples. This small test measures consistency with the published labels. It cannot establish accuracy on other handwriting. Check the input and output hashes and [per-digit counts](digit-results.json) before drawing conclusions about later versions. The Sprite never receives these files or serves either model.
 
 The app logs gateway stages, elapsed time and errors without response bodies. To monitor behavior after changes, compare both motifs, inspect lost IDs, replay the old receipts and run the audit again. A different task needs its own held-out labels and independent evaluation. [Decisions](decisions.md) cover the tradeoffs behind this design.
