@@ -2,6 +2,7 @@
 
 import json
 import logging
+import random
 import re
 import socket
 import subprocess
@@ -188,8 +189,16 @@ def request(path, payload=None):
             round((time.monotonic() - start) * 1000),
         )
     body = None if payload is None else json.dumps(payload, allow_nan=False)
-    # Allow a cold query more time on retry. Never retry administrative writes.
-    timeouts = (4, 9) if is_query else (ADMIN_TIMEOUT,)
+    # Context-scoped queries use short bounded retries. Keep the standalone
+    # query policy for v1 and never retry administrative writes.
+    scoped_query = is_query and shared_deadline is not None
+    timeouts: tuple[int, ...]
+    if scoped_query:
+        timeouts = (3, 3, 3)
+    elif is_query:
+        timeouts = (4, 9)
+    else:
+        timeouts = (ADMIN_TIMEOUT,)
     for attempt, timeout in enumerate(timeouts, start=1):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -200,9 +209,12 @@ def request(path, payload=None):
                 _remaining(shared_deadline)
             return result
         if attempt < len(timeouts):
-            if deadline - time.monotonic() <= 0.25:
+            if scoped_query and deadline - time.monotonic() <= 0:
                 break
-            time.sleep(0.25)
+            pause = random.uniform(0.10, 0.25) if scoped_query else 0.25
+            if deadline - time.monotonic() <= pause:
+                break
+            time.sleep(pause)
     raise ConnectorError(UNAVAILABLE)
 
 
