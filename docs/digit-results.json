@@ -1,0 +1,321 @@
+{
+  "all": {
+    "after": 1759,
+    "before": 1761,
+    "gains": 15,
+    "losses": 17,
+    "persistent": 21,
+    "total": 1797
+  },
+  "by_digit": {
+    "0": {
+      "after": 178,
+      "before": 178,
+      "gains": 0,
+      "losses": 0,
+      "persistent": 0,
+      "total": 178
+    },
+    "1": {
+      "after": 181,
+      "before": 181,
+      "gains": 1,
+      "losses": 1,
+      "persistent": 0,
+      "total": 182
+    },
+    "2": {
+      "after": 173,
+      "before": 174,
+      "gains": 0,
+      "losses": 1,
+      "persistent": 2,
+      "total": 176
+    },
+    "3": {
+      "after": 177,
+      "before": 178,
+      "gains": 3,
+      "losses": 4,
+      "persistent": 1,
+      "total": 182
+    },
+    "4": {
+      "after": 178,
+      "before": 177,
+      "gains": 2,
+      "losses": 1,
+      "persistent": 1,
+      "total": 180
+    },
+    "5": {
+      "after": 180,
+      "before": 179,
+      "gains": 1,
+      "losses": 0,
+      "persistent": 2,
+      "total": 182
+    },
+    "6": {
+      "after": 179,
+      "before": 180,
+      "gains": 0,
+      "losses": 1,
+      "persistent": 0,
+      "total": 180
+    },
+    "7": {
+      "after": 172,
+      "before": 176,
+      "gains": 0,
+      "losses": 4,
+      "persistent": 2,
+      "total": 178
+    },
+    "8": {
+      "after": 162,
+      "before": 164,
+      "gains": 3,
+      "losses": 5,
+      "persistent": 7,
+      "total": 174
+    },
+    "9": {
+      "after": 174,
+      "before": 169,
+      "gains": 5,
+      "losses": 0,
+      "persistent": 6,
+      "total": 180
+    }
+  },
+  "checks": {
+    "new-new": {
+      "exit": 0,
+      "false_alarms": 0,
+      "gains": 0,
+      "missed": 0,
+      "non_regressions": 1792,
+      "persistent": 38,
+      "regression_ids": []
+    },
+    "new-old": {
+      "exit": 1,
+      "false_alarms": 0,
+      "gains": 17,
+      "missed": 0,
+      "non_regressions": 1777,
+      "persistent": 21,
+      "regression_ids": [
+        "test-0135",
+        "test-0422",
+        "test-0446",
+        "test-0449",
+        "test-0556",
+        "test-0656",
+        "test-0754",
+        "test-0772",
+        "test-0853",
+        "test-0873",
+        "test-0994",
+        "test-1153",
+        "test-1364",
+        "test-1606",
+        "test-1629"
+      ]
+    },
+    "old-new": {
+      "exit": 1,
+      "false_alarms": 0,
+      "gains": 15,
+      "missed": 0,
+      "non_regressions": 1775,
+      "persistent": 21,
+      "regression_ids": [
+        "test-0003",
+        "test-0130",
+        "test-0430",
+        "test-0439",
+        "test-0468",
+        "test-0493",
+        "test-0499",
+        "test-0564",
+        "test-0608",
+        "test-0906",
+        "test-1150",
+        "test-1492",
+        "test-1530",
+        "test-1612",
+        "test-1728",
+        "test-1730",
+        "test-1766"
+      ]
+    },
+    "old-old": {
+      "exit": 0,
+      "false_alarms": 0,
+      "gains": 0,
+      "missed": 0,
+      "non_regressions": 1792,
+      "persistent": 36,
+      "regression_ids": []
+    }
+  },
+  "models": [
+    "1nn",
+    "5nn"
+  ],
+  "paired": {
+    "after": 1754,
+    "before": 1756,
+    "gains": 15,
+    "losses": 17,
+    "persistent": 21,
+    "total": 1792
+  },
+  "prediction_files_sha256": {
+    "all.jsonl": "ad25586751c514dc85bcb4dc1844ca2c4b4b89f66883477af02624b422232d1c",
+    "manifest.jsonl": "68db0836927330f3e32f20e3d9c145a736a15087cf5e9feb60005a0179cd02f4",
+    "new.jsonl": "37b1349ba3010b8119c9f8607f709766c017e9543e32a2c9a29b92ed0eccd94b",
+    "old.jsonl": "cd88c7728c7c6d209dd2f3933f1961d1fbeb5e39fefecdf9fe2cf5a023d6eead"
+  },
+  "regressions": [
+    {
+      "expected": "2",
+      "id": "test-0003",
+      "new": "1",
+      "old": "2"
+    },
+    {
+      "expected": "8",
+      "id": "test-0130",
+      "new": "1",
+      "old": "8"
+    },
+    {
+      "expected": "7",
+      "id": "test-0430",
+      "new": "9",
+      "old": "7"
+    },
+    {
+      "expected": "7",
+      "id": "test-0439",
+      "new": "9",
+      "old": "7"
+    },
+    {
+      "expected": "7",
+      "id": "test-0468",
+      "new": "9",
+      "old": "7"
+    },
+    {
+      "expected": "6",
+      "id": "test-0493",
+      "new": "5",
+      "old": "6"
+    },
+    {
+      "expected": "7",
+      "id": "test-0499",
+      "new": "9",
+      "old": "7"
+    },
+    {
+      "expected": "1",
+      "id": "test-0564",
+      "new": "6",
+      "old": "1"
+    },
+    {
+      "expected": "3",
+      "id": "test-0608",
+      "new": "8",
+      "old": "3"
+    },
+    {
+      "expected": "8",
+      "id": "test-0906",
+      "new": "1",
+      "old": "8"
+    },
+    {
+      "expected": "8",
+      "id": "test-1150",
+      "new": "3",
+      "old": "8"
+    },
+    {
+      "expected": "8",
+      "id": "test-1492",
+      "new": "3",
+      "old": "8"
+    },
+    {
+      "expected": "8",
+      "id": "test-1530",
+      "new": "5",
+      "old": "8"
+    },
+    {
+      "expected": "4",
+      "id": "test-1612",
+      "new": "8",
+      "old": "4"
+    },
+    {
+      "expected": "3",
+      "id": "test-1728",
+      "new": "2",
+      "old": "3"
+    },
+    {
+      "expected": "3",
+      "id": "test-1730",
+      "new": "1",
+      "old": "3"
+    },
+    {
+      "expected": "3",
+      "id": "test-1766",
+      "new": "5",
+      "old": "3"
+    }
+  ],
+  "source": "UCI optdigits, doi:10.24432/C50P49",
+  "test": 1797,
+  "train": 3823,
+  "unpaired": [
+    {
+      "expected": "3",
+      "id": "test-1771",
+      "new": "3",
+      "old": "3"
+    },
+    {
+      "expected": "6",
+      "id": "test-1774",
+      "new": "6",
+      "old": "6"
+    },
+    {
+      "expected": "2",
+      "id": "test-1784",
+      "new": "2",
+      "old": "2"
+    },
+    {
+      "expected": "7",
+      "id": "test-1786",
+      "new": "7",
+      "old": "7"
+    },
+    {
+      "expected": "4",
+      "id": "test-1792",
+      "new": "4",
+      "old": "4"
+    }
+  ]
+}

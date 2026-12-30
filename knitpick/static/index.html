@@ -27,26 +27,32 @@
             or just red?
           </h1>
           <p id="premise">
-            My model calls this a reindeer. What happens if I change the yarn and keep every stitch
-            in place?
+            Change only the yarn. Will my model still see a reindeer?
           </p>
           <button id="go" class="primary" disabled>
             <img alt="" src="/assets/yarn.svg" width="34" height="34" /><span>Pull the thread</span>
           </button>
-          <div id="hint">Knitpick tests the yarn, the trim and both together.</div>
+          <div id="hint">See what the repair fixes and breaks.</div>
         </div>
         <div id="results" hidden>
-          <h1 id="outcome" tabindex="-1" aria-describedby="summary"></h1>
-          <p id="summary"></p>
+          <div class="reviewStatus">
+            <div id="verdict" hidden></div>
+            <time id="reviewDate" hidden></time>
+          </div>
+          <h1 id="outcome" tabindex="-1" aria-describedby="verdict summary"></h1>
           <div id="scores"></div>
-          <p id="audit" hidden></p>
+          <p id="summary"></p>
+          <ul id="cases" hidden></ul>
           <div class="actions">
-            <button class="primary" id="again">Try another</button>
+            <button class="primary" id="shape" hidden>Try shape only</button>
+            <button class="link" id="again">Try another</button>
             <button class="link" id="proof">
               See the evidence <span aria-hidden="true">↗</span>
             </button>
           </div>
+          <p id="audit" hidden></p>
         </div>
+        <p id="progress" role="status" hidden></p>
         <p id="alert" role="alert" hidden></p>
       </section>
       <section class="stage" aria-label="The sweater test">
@@ -79,6 +85,7 @@
             />
           </svg>
           <canvas width="1280" height="1080" id="sweater" role="img" hidden></canvas>
+          <canvas width="1280" height="1080" id="threads" aria-hidden="true" hidden></canvas>
           <div class="tag" id="tag" hidden>
             <span id="tagTitle">Model’s guess</span><strong id="guess"></strong>
           </div>
@@ -96,8 +103,9 @@
       </section>
     </main>
     <footer>
-      <span id="source">Synthetic knitwear · CPU classifier</span>
-      <button class="link" id="last" hidden>Last saved run ↗</button>
+      <span id="source">Synthetic knitwear</span>
+      <button class="link" id="last" hidden>Last saved review ↗</button>
+      <button class="link" id="reset" hidden>Reset saved review</button>
       <span class="event">Made for Fly.io Hack-mas 2026</span>
     </footer>
     <dialog id="info">
@@ -114,24 +122,26 @@
             to the yarn or trim that fools the model.
           </li>
           <li>
-            It retrains with eight similar shapes in the new color. For comparison it trains a
-            second model with a fixed random draw of eight examples from all 192 sweaters.
+            The first passing repair becomes the reference. Each repair starts with the same 24
+            training sweaters and adds eight matches filtered by motif and swapped yarn color.
+            With a saved repair, the review tests the other motif against it.
           </li>
           <li>
-            To keep a repair, Knitpick must get both colors right, beat both other models on 96 new
-            sweaters and avoid losing accuracy on trees or reindeer.
+            Knitpick compares both models on 96 validation sweaters and checks the protected pairs
+            separately. Each newly wrong protected prediction pulls a stitch out of the sleeve cuff
+            and blocks the challenger.
           </li>
         </ol>
         <p>
-          I can download the two patterns and check my next model against them. The sweaters are
-          synthetic. The model sees the central design, yarn color and trim.
+          Try shape only to fit on the original 24 sweaters with color and trim zeroed out.
+          It makes zero retrieval lookups. Download the saved receipt to replay the comparison locally.
         </p>
         <p id="guideMode"></p>
       </div>
       <div id="evidence" hidden>
-        <h2 id="evidenceTitle">Experiment receipt</h2>
+        <h2 id="evidenceTitle">Review evidence</h2>
         <div id="details"></div>
-        <button id="download" class="primary">Download run · JSON</button>
+        <button id="download" class="primary" hidden>Download latest review · JSON</button>
       </div>
     </dialog>
   </body>

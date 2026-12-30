@@ -1,64 +1,57 @@
 # Knitpick
 
-**Does my model see a reindeer, or just red?** Change the yarn to green and it calls the very same reindeer a tree.
+**My model fixed 24 mistakes and made 24 new ones. The score stayed the same.** I built Knitpick to catch those regressions before I ship a classifier.
 
-I built Knitpick to catch mistakes like this before I ship a classifier. Click **Pull the thread** and it finds the smallest change that fools the model. It tries a fix with eight examples from Pinecone, checks what still breaks and saves the pair so I can test my next model.
+[Try Knitpick on a Fly Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the 75-second demo](https://youtu.be/Zmz8uw6RIyI) · [Architecture and models](docs/architecture.md) · [Test evidence](docs/verification.md) · [Deploy](docs/deploy.md)
 
-[Open the Sprite](https://knitpick-lab-b3xej.sprites.app/) · [Watch the demo](docs/knitpick.mp4) · [Architecture and model card](docs/architecture.md) · [Deployment](docs/deploy.md)
+Choose **Pull the thread**. When I change the yarn from red to green, will my model still see a reindeer?
 
-The hosted preview is private while I test it. The video shows a live run on a Fly Sprite. You can try the offline version or replay a saved run without an account. All the sweaters are synthetic.
+![A red sweater with a knitted reindeer and one button to test the model](docs/sweater.png)
 
-![Knitpick showing a model's first guess on a red reindeer sweater](docs/sweater.png)
+## Why I kept the old model
 
-## Try it locally
+In green, the reindeer looks like a tree to my classifier. The Sprite uses its native Pinecone connector to find two sets of eight examples for two different repairs. It trains both models and tests them on the same 96 synthetic sweaters.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from a fresh checkout. The first sync downloads the locked packages. The app labels this mode **Offline sample**. It searches the generated examples locally using cosine similarity.
+Both score **72/96**. The second model gets 24 more answers right and loses 24 others, including one I had saved as a check. Each broken stitch on the cuff marks a failed check. Knitpick blocks the update and keeps the first model. Choose **Try shape only** to ignore color, then reload the page to see what the Sprite saved.
+
+![Two repairs with the same score and one broken stitch](docs/repair.png)
+
+## Run it locally
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from a checkout. The first sync downloads the locked dependencies.
 
 ```sh
 uv sync --frozen
 uv run --frozen python -m knitpick.server --offline
 ```
 
-Visit [localhost](http://127.0.0.1:8080) and click **Pull the thread**. You can see all three predictions together. Select **Original**, **Swapped** or **Retrained** to inspect the sweater at that step. Try either of the last two sweaters to see why Knitpick sometimes stops before retraining.
+Open [localhost](http://127.0.0.1:8080/). **Offline sample** searches a generated collection locally. The hosted build fails visibly if Pinecone is unavailable.
 
-## Would my next model pass?
+## Use it on the next release
 
-The antlers on the first sweater never move. A model that recognizes them should call both colors a reindeer. Run these commands on the [sample receipt](docs/example.json), or download your own under **See the evidence** and substitute its path.
-
-```sh
-uv run --frozen python -m knitpick.verify docs/example.json --model baseline
-uv run --frozen python -m knitpick.verify docs/example.json --model retrained
-uv run --frozen python -m knitpick.verify docs/example.json --model shape-only
-```
-
-The first command fails on purpose. Each command runs a local model on both patterns and checks its predictions against the known design.
-
-| Model | Red yarn | Green yarn | Exit code |
-|---|---|---|---|
-| Original | Reindeer 93% | Tree 89% | 1 |
-| Retrained with the saved matches | Reindeer 96% | Reindeer 64% | 0 |
-| Shape only | Reindeer 70% | Reindeer 70% | 0 |
-
-For your own classifier, run it on the two patterns and pass its labels in order with `--predictions reindeer reindeer`. Omit both options to replay the saved experiment alone. The verifier checks the math and compares the recorded Pinecone IDs with a local search. It cannot authenticate a file.
-
-## What changed when I swapped the yarn
-
-The red sweater got a 93% reindeer score. In green it got an 89% tree score. On the Sprite, Knitpick used the native Pinecone connector to find eight green reindeer with similar shapes. After retraining, the green sweater got a 64% reindeer score. These scores are uncalibrated.
-
-![Live repair comparison on a green reindeer](docs/repair.png)
-
-On 96 validation sweaters the original model and a model trained with eight random examples each got 48 right. Knitpick got 72. It fixed every green reindeer in this test and still missed all 24 red trees.
-
-**Did the nearest shapes matter?** In a [separate audit](docs/audit.json) I sampled eight examples at random after filtering by motif and yarn color. All 32 draws for each repair tied the nearest matches at 72/96. The filter mattered here. The similarity ranking showed no extra accuracy gain. Training on shape alone got 96/96, so I’d drop color and trim for this task. Each visitor starts with the original model.
-
-## Verify
+Download a review under **See the evidence** or try the [saved comparison](docs/review.json). The first command rebuilds the models and checks the decision. The second compares their predictions on the protected pairs. It exits **1** when a previously correct answer breaks, even if other answers improve.
 
 ```sh
-uv run --frozen python -m unittest discover -s tests -v
-uv run --frozen ruff check knitpick tests tools
-uv run --frozen ruff format --check knitpick tests tools
-uv run --frozen mypy knitpick tools
-uv run --frozen python -m knitpick.audit
+uv run --frozen python -m knitpick.verify docs/review.json --export sweater-check
+python3 -m knitpick.verify sweater-check/manifest.jsonl --compare sweater-check/before.jsonl sweater-check/after.jsonl
 ```
 
-[Verification notes](docs/verification.md) cover negative tests, the real connector, clean checkout and cold restart. [Design decisions](docs/decisions.md) explain the competition lessons. The typefaces are Bricolage Grotesque and DM Sans, distributed with their [respective](knitpick/static/assets/bricolage-grotesque-LICENSE.txt) [licenses](knitpick/static/assets/dm-sans-LICENSE.txt).
+For your own classifier, supply [three local JSON Lines files](docs/architecture.md#local-comparisons). No model or data goes to the server. Here’s a second example you can run with Python 3.11+ alone. A mislabeled training batch sends an invoice question to the wrong queue. Correcting the labels fixes it.
+
+```sh
+python3 -m tools.personal_check tickets
+python3 -m knitpick.verify tickets/manifest.jsonl --compare tickets/old.jsonl tickets/new.jsonl
+python3 -m knitpick.verify tickets/manifest.jsonl --compare tickets/new.jsonl tickets/fixed.jsonl
+```
+
+Use fresh output directories. Expect exit codes 1 and 0 for the ticket comparisons. Exit 2 means the input was invalid.
+
+## A test with real handwriting
+
+I changed a digit reader from one nearest neighbor to a vote among five. It got only two fewer answers right across 1,797 handwritten digits. Knitpick showed me the **17 new mistakes** behind that small difference, along with 15 fixes. [See the digits and reproduce the comparison](docs/digit-check.md).
+
+## What the demo proves
+
+The connector’s returned IDs determine the training set. On a separate 96-case audit, random examples with the same motif and yarn filters tied the nearest matches at 72. Shape alone scored 96. A [second, offline study](docs/ranking-protocol.md) also failed to establish a useful ranking advantage. These tiny synthetic tasks demonstrate how to catch a regression. They tell us little about accuracy on real clothing or support tickets.
+
+[Check my result](docs/submission.md) · [Download the video](docs/knitpick.mp4) · [Why I built it](docs/decisions.md) · [Mobile view](docs/mobile.png) · [Captions](docs/knitpick.srt) · [Offline study results](docs/ranking-results.json)

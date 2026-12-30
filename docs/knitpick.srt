@@ -1,75 +1,79 @@
 1
-00:00:00,000 --> 00:00:03,650
-My model is 93% sure this is a reindeer.
+00:00:00,000 --> 00:00:03,100
+My model calls this a reindeer. Does it just see red?
 
 2
-00:00:03,650 --> 00:00:05,650
-Green yarn. Now it sees a tree.
+00:00:03,100 --> 00:00:06,000
+I changed only the yarn. Now it sees a tree.
 
 3
-00:00:05,650 --> 00:00:09,800
-Knitpick fixed this pair. Did the antlers matter?
+00:00:06,000 --> 00:00:09,100
+I trained two repairs. Both got 72 out of 96 right.
 
 4
-00:00:09,800 --> 00:00:13,850
-I trained it on red reindeer and green trees.
+00:00:09,100 --> 00:00:11,900
+The original model knew the red reindeer.
 
 5
-00:00:13,850 --> 00:00:17,850
-Same stitches in green. It’s 89% sure that’s a tree.
+00:00:11,900 --> 00:00:14,800
+Green yarn fooled it. The antlers never moved.
 
 6
-00:00:17,850 --> 00:00:21,100
-Pinecone found eight green reindeer.
+00:00:14,800 --> 00:00:17,600
+The first repair got the green one right.
 
 7
-00:00:21,100 --> 00:00:24,900
-After retraining on the Sprite, it got 72 of 96 right.
+00:00:17,600 --> 00:00:20,300
+The next repair broke it. That’s the loose stitch.
 
 8
-00:00:24,900 --> 00:00:28,550
-Eight random examples from the full set scored 48.
+00:00:20,300 --> 00:00:23,350
+My Fly Sprite queried Pinecone twice through its native connector.
 
 9
-00:00:28,550 --> 00:00:32,600
-Random picks tied once I filtered by design and color.
+00:00:23,350 --> 00:00:26,300
+Each repair learned from eight different sweaters.
 
 10
-00:00:32,600 --> 00:00:35,850
-I saved this pair to test my next model.
+00:00:26,300 --> 00:00:28,900
+I saved the test so I can check my next model.
 
 11
-00:00:35,850 --> 00:00:41,100
-The original model fails. It calls the green reindeer a tree.
+00:00:28,900 --> 00:00:32,299
+What if I drop color from training?
 
 12
-00:00:41,100 --> 00:00:48,550
-A model that sees only shape gets both right.
+00:00:32,299 --> 00:00:35,500
+All 96 passed. Knitpick kept the simpler model.
 
 13
-00:00:48,550 --> 00:00:51,800
-What if I start with a green tree?
+00:00:35,500 --> 00:00:40,900
+It needed no new examples. I can check that decision too.
 
 14
-00:00:51,800 --> 00:00:55,800
-The red yarn tricks the model again.
+00:00:40,900 --> 00:00:45,800
+I ran both downloads through my local release check.
 
 15
-00:00:55,800 --> 00:00:58,300
-That’s a tree. It sees a reindeer.
+00:00:45,800 --> 00:00:50,800
+Exit 1 stops the update. The shape-only model passed.
 
 16
-00:00:58,300 --> 00:01:01,600
-Eight new examples fix this pair.
+00:00:50,800 --> 00:00:55,600
+I tried the same check on a separate, synthetic ticket router.
 
 17
-00:01:01,600 --> 00:01:04,850
-This one starts out green.
+00:00:55,600 --> 00:01:01,000
+An invoice went to the wrong queue. Correcting the labels fixed it.
 
 18
-00:01:04,850 --> 00:01:09,300
-The first guess is wrong, so Knitpick skips retraining.
+00:01:01,000 --> 00:01:05,800
+Back on the Sprite, my browser still has its saved model.
 
 19
-00:01:09,300 --> 00:01:14,500
-In a separate test, shape alone got all 96 right.
+00:01:05,800 --> 00:01:09,900
+One more test. Can the next repair beat it?
+
+20
+00:01:09,900 --> 00:01:14,500
+It broke a saved check. I’m keeping the model that passed.

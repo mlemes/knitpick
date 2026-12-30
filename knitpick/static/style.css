@@ -54,7 +54,9 @@ button:disabled {
   opacity: 0.7;
 }
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+#outcome:focus-visible,
+summary:focus-visible {
   outline: 4px solid #1979bb;
   outline-offset: 5px;
 }
@@ -224,7 +226,8 @@ canvas {
   transform: rotate(5deg);
   filter: drop-shadow(3px 10px 0 #4c2a7f25);
 }
-canvas.swap {
+canvas.swap,
+canvas.swap + #threads {
   animation: swish 0.45s ease-out;
 }
 @keyframes swish {
@@ -341,65 +344,120 @@ canvas.swap {
   border-color: var(--ink);
   box-shadow: 0 2px 3px #2c184827;
 }
+#threads {
+  pointer-events: none;
+}
 #outcome {
-  font-size: clamp(2.6rem, 5vw, 5.4rem);
+  font-size: clamp(2.8rem, 4.65vw, 5rem);
+  max-width: 12ch;
+}
+.reviewStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 13px;
+}
+#reviewDate {
+  color: var(--dim);
+  margin-bottom: 12px;
+  font-size: 0.73rem;
+}
+#verdict {
+  display: inline-flex;
+  margin: 0 0 16px;
+  padding: 5px 13px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  box-shadow: 0 3px currentColor;
+  background: #e5dbff;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 0.075em;
+}
+#verdict[data-verdict='block'] {
+  background: #ffdf63;
+  color: #721939;
+}
+#verdict[data-verdict='promote'] {
+  background: #d4f4e4;
+  color: #075740;
 }
 #summary {
-  margin: 18px 0;
-  font-size: 1.08rem;
+  margin: 15px 0 9px;
+  font-size: 1rem;
 }
 #scores {
-  max-width: 445px;
+  width: fit-content;
+  margin-top: 17px;
+  border: 1px solid #c6b6e7;
+  background: #fffcf7;
+  border-radius: 15px;
+  padding: 10px 15px 12px;
 }
-#scores b {
-  font-size: 0.91rem;
+.score-label {
+  color: var(--dim);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+.score-total {
+  display: block;
+  font: 800 clamp(1.55rem, 3.7vw, 2.4rem) / 1.15 Bricolage, sans-serif;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.deltas {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.deltas span {
+  border-radius: 7px;
+  background: #ddf4ea;
+  padding: 2px 8px;
+}
+.deltas .loss {
+  background: #fae0e8;
+}
+.gain {
+  color: #145a44;
+}
+.loss {
+  color: #8c1942;
+}
+#cases {
+  display: grid;
+  gap: 4px;
+  max-width: 440px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#cases li {
+  padding: 4px 8px;
+  margin: 0;
+  border-radius: 6px;
+  background: #ffffff94;
+  font-size: 0.83rem;
+}
+#cases strong {
+  margin-right: 4px;
 }
 #audit {
   max-width: 445px;
+  margin: 13px 0 0;
+  font-size: 0.78rem;
+}
+#progress {
   margin: 12px 0 0;
-  font-size: 0.86rem;
-}
-.bar {
-  --bar-fill: #7751b7;
-  display: grid;
-  grid-template-columns: 10.2em minmax(0, 1fr) 3.2em;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 0;
-  font-size: 0.91rem;
-}
-.bar:last-child {
-  --bar-fill: var(--purple);
-}
-.bar span:last-child {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-progress {
-  width: 100%;
-  height: 13px;
-  border: 0;
-  appearance: none;
-  background: #dcd3f3;
-  outline: 1px solid var(--bar-fill);
-  border-radius: 4px;
-  overflow: hidden;
-  accent-color: var(--purple);
-}
-progress::-webkit-progress-bar {
-  background: #dcd3f3;
-}
-progress::-webkit-progress-value {
-  background: var(--bar-fill);
-}
-progress::-moz-progress-bar {
-  background: var(--bar-fill);
+  font-size: 0.9rem;
 }
 .actions {
-  gap: 22px;
+  gap: 8px 17px;
   flex-wrap: wrap;
-  margin-top: 26px;
+  margin-top: 18px;
   font-size: 0.97rem;
 }
 .actions .primary,
@@ -415,8 +473,47 @@ footer {
   font-size: 0.84rem;
   gap: 12px;
 }
+footer button,
+.actions button {
+  min-height: 44px;
+}
 footer button {
   color: var(--purple);
+}
+#last {
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+#last time {
+  color: var(--dim);
+  font-size: 0.83em;
+}
+#details ul {
+  padding-inline-start: 1.2em;
+}
+#details li {
+  margin-block: 7px;
+}
+#details details {
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #f6f1ff;
+}
+#details details summary,
+#details details p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+#details code {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 dialog {
   position: fixed;
@@ -546,15 +643,33 @@ dialog summary {
   #scores {
     margin: auto;
   }
-  #audit {
-    margin-inline: auto;
+  .copy #summary,
+  .copy #audit,
+  .copy #alert {
+    margin: 11px auto;
+  }
+  .copy #audit {
+    font-size: 0.78rem;
   }
   .primary {
     padding: 11px 24px;
   }
-  .bar {
-    font-size: 0.83rem;
+  #outcome {
+    max-width: none;
+    margin-inline: auto;
+  }
+  #cases {
+    margin-inline: auto;
     text-align: left;
+  }
+  #scores {
+    margin-top: 12px;
+  }
+  #verdict {
+    margin-bottom: 11px;
+  }
+  .reviewStatus {
+    justify-content: center;
   }
   .actions {
     justify-content: center;
@@ -606,6 +721,12 @@ dialog summary {
   .stageControls {
     margin-top: -4px;
   }
+  .samples button {
+    width: min(66px, 20vw);
+  }
+  .tag {
+    left: -3%;
+  }
   .art {
     max-width: min(45svh, 400px);
   }
@@ -644,10 +765,11 @@ dialog summary {
     padding-top: 10px;
   }
   .art {
-    max-width: 36svh;
+    max-width: 39svh;
   }
   .tag {
     padding: 7px 10px;
+    min-width: 105px;
   }
   .tag strong {
     font-size: 0.9rem;
@@ -657,6 +779,45 @@ dialog summary {
   }
   #premise {
     margin: 10px auto 14px;
+  }
+}
+@media (max-width: 400px) {
+  main {
+    gap: 10px;
+    padding-block: 8px 20px;
+  }
+  #premise {
+    margin: 8px auto 12px;
+    line-height: 1.35;
+  }
+  #hint {
+    margin-top: 12px;
+  }
+  .reviewStatus {
+    gap: 4px 9px;
+    margin-bottom: 8px;
+  }
+  #verdict,
+  #reviewDate {
+    margin-bottom: 0;
+  }
+  #outcome {
+    font-size: clamp(2.1rem, 9vw, 2.55rem);
+  }
+  #scores {
+    margin-top: 9px;
+    padding: 6px 12px 8px;
+  }
+  .deltas {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 400px) and (max-height: 600px) {
+  .art {
+    max-width: 37svh;
+  }
+  .steps button {
+    padding-block: 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

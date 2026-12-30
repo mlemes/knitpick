@@ -2,13 +2,18 @@
 
 import json
 import logging
+import random
 import re
 import socket
 import subprocess
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from http.client import HTTPConnection as _HTTPConnection
 from http.client import HTTPException
+from queue import Empty, SimpleQueue
+from threading import BoundedSemaphore, Thread
 
 INDEX = "knitpick-v1"
 NAMESPACE = "repairs"
@@ -18,10 +23,26 @@ DISCOVERY_TIMEOUT = 3
 ADMIN_TIMEOUT = 20
 UNAVAILABLE = "Pinecone is temporarily unavailable. Try again."
 LOG = logging.getLogger("uvicorn.error")
+_query_deadline: ContextVar[float | None] = ContextVar("query_deadline", default=None)
+_hedge_permits = BoundedSemaphore(12)
 
 
 class ConnectorError(RuntimeError):
     """A safe failure to show without the provider's response body."""
+
+
+class _UnexpectedResponse(ConnectorError):
+    """A successful HTTP response with an unusable body."""
+
+
+@contextmanager
+def query_deadline(deadline):
+    """Limit all queries in one worker without changing the three-argument query API."""
+    token = _query_deadline.set(deadline)
+    try:
+        yield
+    finally:
+        _query_deadline.reset(token)
 
 
 def _remaining(deadline):
@@ -74,9 +95,12 @@ class HTTPConnection(_HTTPConnection):
 @lru_cache(maxsize=1)
 def _prefix():
     try:
+        deadline = _query_deadline.get()
         output = subprocess.check_output(
             ["sprite-env", "connectors", "find", "pinecone"],
-            timeout=DISCOVERY_TIMEOUT,
+            timeout=DISCOVERY_TIMEOUT
+            if deadline is None
+            else min(DISCOVERY_TIMEOUT, _remaining(deadline)),
             stderr=subprocess.DEVNULL,
         )
         result = json.loads(output)
@@ -84,6 +108,8 @@ def _prefix():
         match = re.fullmatch(r"http://sprite\.internal(/v1/gateway/pinecone/[\w-]+)/?", url)
         if result["match"] == "connected" and match:
             return match[1]
+    except (TimeoutError, subprocess.TimeoutExpired):
+        raise TimeoutError from None
     except (KeyError, TypeError, ValueError, OSError, RecursionError, subprocess.SubprocessError):
         pass
     raise ConnectorError("Check the Pinecone connector and this Sprite's access policy.")
@@ -119,12 +145,14 @@ def _attempt(target, body, timeout, deadline, attempt):
         _remaining(client.deadline)
         stage = "decode"
         if len(raw) <= 131072:
+            # A truncated upstream body can appear as malformed JSON. The caller's
+            # bounded query retry also covers this failure.
             data = json.loads(raw)
             _remaining(client.deadline)
             if isinstance(data, dict):
                 outcome = "ok"
                 return data
-        raise ConnectorError("Unexpected Pinecone response.")
+        raise _UnexpectedResponse("Unexpected Pinecone response.")
     except TimeoutError:
         outcome = "timeout"
     except (OSError, HTTPException, ValueError, RecursionError):
@@ -142,51 +170,84 @@ def _attempt(target, body, timeout, deadline, attempt):
         )
 
 
-def request(path, payload=None):
-    """Call a fixed internal host. Never follow redirects or log response bodies."""
-    start = time.monotonic()
-    is_query = path == QUERY
-    deadline = start + (QUERY_BUDGET if is_query else DISCOVERY_TIMEOUT + ADMIN_TIMEOUT)
+def _discover(path, start):
     discovery = "error"
     try:
         target = _prefix() + path
         discovery = "ok"
+        return target
+    except TimeoutError:
+        discovery = "timeout"
+        raise
     finally:
         LOG.info(
             "Pinecone gateway stage=discovery outcome=%s elapsed_ms=%d",
             discovery,
             round((time.monotonic() - start) * 1000),
         )
+
+
+def request(path, payload=None):
+    """Call a fixed internal host. Never follow redirects or log response bodies."""
+    start = time.monotonic()
+    is_query = path == QUERY
+    shared_deadline = _query_deadline.get() if is_query else None
+    deadline = (
+        shared_deadline
+        if shared_deadline is not None
+        else start + (QUERY_BUDGET if is_query else DISCOVERY_TIMEOUT + ADMIN_TIMEOUT)
+    )
+    if deadline <= start:
+        raise TimeoutError
+    target = _discover(path, start)
     body = None if payload is None else json.dumps(payload, allow_nan=False)
-    # Allow a cold query more time on retry. Never retry administrative writes.
-    timeouts = (4, 9) if is_query else (ADMIN_TIMEOUT,)
+    # Context-scoped queries use short bounded retries. Keep the standalone
+    # query policy for v1 and never retry administrative writes.
+    scoped_query = is_query and shared_deadline is not None
+    timeouts: tuple[int, ...]
+    if scoped_query:
+        timeouts = (3, 3, 3)
+    elif is_query:
+        timeouts = (4, 9)
+    else:
+        timeouts = (ADMIN_TIMEOUT,)
     for attempt, timeout in enumerate(timeouts, start=1):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
         result = _attempt(target, body, min(timeout, remaining), deadline, attempt)
         if result is not None:
+            if shared_deadline is not None:
+                _remaining(shared_deadline)
             return result
         if attempt < len(timeouts):
-            if deadline - time.monotonic() <= 0.25:
+            if scoped_query and deadline - time.monotonic() <= 0:
                 break
-            time.sleep(0.25)
+            pause = random.uniform(0.10, 0.25) if scoped_query else 0.25
+            if deadline - time.monotonic() <= pause:
+                break
+            time.sleep(pause)
     raise ConnectorError(UNAVAILABLE)
 
 
 def query(vector, filters, k):
     """Only the agent creates the query. The browser cannot choose the index or filters."""
-    result = request(
-        QUERY,
-        {
-            "namespace": NAMESPACE,
-            "vector": vector,
-            "topK": k,
-            "filter": {key: {"$eq": value} for key, value in filters.items()},
-            "includeMetadata": False,
-            "includeValues": False,
-        },
-    )
+    result = request(QUERY, _query_payload(vector, filters, k))
+    return _parse_matches(result, k)
+
+
+def _query_payload(vector, filters, k):
+    return {
+        "namespace": NAMESPACE,
+        "vector": vector,
+        "topK": k,
+        "filter": {key: {"$eq": value} for key, value in filters.items()},
+        "includeMetadata": False,
+        "includeValues": False,
+    }
+
+
+def _parse_matches(result, k):
     matches = result.get("matches")
     if (
         isinstance(matches, list)
@@ -197,3 +258,95 @@ def query(vector, filters, k):
         if len(set(ids)) == k:
             return ids
     raise ConnectorError("Pinecone returned an incomplete match set. Check the index.")
+
+
+def hedged_query(vector, filters, k, *, deadline, validate, search):
+    """Race three bounded physical attempts, returning the first locally valid result."""
+    started = time.monotonic()
+    if deadline <= started:
+        raise TimeoutError
+    body = json.dumps(_query_payload(vector, filters, k), allow_nan=False)
+    with query_deadline(deadline):
+        target = _discover(QUERY, time.monotonic())
+    discovered = time.monotonic()
+    launches = (discovered, discovered + 0.5, discovered + 1.5)
+    completed: SimpleQueue[tuple[int, str, list[str] | None]] = SimpleQueue()
+    permits = _hedge_permits
+    pending = 0
+    next_launch = 0
+
+    def log(attempt, event):
+        LOG.info(
+            "hedge search=%d attempt=%d event=%s elapsed_ms=%d",
+            search,
+            attempt,
+            event,
+            round((time.monotonic() - started) * 1000),
+        )
+
+    def physical(attempt):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return "expired", None
+        try:
+            result = _attempt(target, body, min(3, remaining), deadline, attempt)
+        except _UnexpectedResponse:
+            return "invalid", None
+        except ConnectorError:
+            return "refused", None
+        except (OSError, HTTPException, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+            return "retryable", None
+        if result is None:
+            return "retryable", None
+        try:
+            ids = _parse_matches(result, k)
+        except ConnectorError:
+            return "invalid", None
+        try:
+            return ("valid", ids) if validate(ids, filters) else ("invalid", None)
+        except (ConnectorError, ValueError):
+            return "retryable", None
+
+    def run(attempt):
+        event = "retryable"
+        ids: list[str] | None = None
+        try:
+            log(attempt, "start")
+            event, ids = physical(attempt)
+            if time.monotonic() >= deadline:
+                event, ids = "expired", None
+            log(attempt, event)
+        finally:
+            permits.release()
+            completed.put((attempt, event, ids))
+
+    while pending or next_launch < len(launches):
+        now = time.monotonic()
+        if now >= deadline:
+            raise TimeoutError
+        wake = min(deadline, launches[next_launch]) if next_launch < len(launches) else deadline
+        try:
+            # A zero timeout still consumes a ready result before a scheduled launch.
+            attempt, event, ids = completed.get(timeout=max(0, wake - now))
+        except Empty:
+            if next_launch == len(launches) or time.monotonic() >= deadline:
+                raise TimeoutError from None
+            attempt = next_launch + 1
+            next_launch += 1
+            if permits.acquire(blocking=False):
+                try:
+                    Thread(target=run, args=(attempt,), name="pinecone-hedge").start()
+                except (RuntimeError, OSError):
+                    permits.release()
+                else:
+                    pending += 1
+        else:
+            pending -= 1
+            if event == "refused":
+                break
+            if event == "valid":
+                _remaining(deadline)
+                log(attempt, "winner")
+                return ids
+    _remaining(deadline)
+    raise ConnectorError(UNAVAILABLE)

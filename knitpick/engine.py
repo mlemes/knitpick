@@ -59,6 +59,16 @@ def matches(s, filters):
     return all(getattr(s, key) == value for key, value in filters.items())
 
 
+def valid_matches(ids, filters):
+    """Check a complete retrieval against the local pool and requested filters."""
+    return (
+        isinstance(ids, list)
+        and len(ids) == K
+        and all(isinstance(i, str) and i in POOL and matches(POOL[i], filters) for i in ids)
+        and len(set(ids)) == K
+    )
+
+
 def find_flip(s):
     choices = []
     for yarn, trim in product(YARNS, TRIMS):
@@ -123,12 +133,7 @@ def run(sample, query=None):
         )
     filters = {"motif": s.motif, "yarn": changed.yarn}
     ids = (query or local_query)(s.shape.tolist(), filters, K)
-    if (
-        not isinstance(ids, list)
-        or len(ids) != K
-        or not all(isinstance(i, str) and i in POOL and matches(POOL[i], filters) for i in ids)
-        or len(set(ids)) != K
-    ):
+    if not valid_matches(ids, filters):
         raise InvalidMatch("Unverified retrieval")
     models = fit_models(ids, sample)
     scores = score(models, "validation")
